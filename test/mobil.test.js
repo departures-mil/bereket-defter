@@ -33,6 +33,27 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
     const k = await p.evaluate(() => ['.sync-act', '.lan-act', '.update-act', '.theme-btn', '.lang-switch'].map(s => !!document.querySelector('.topbar ' + s)));
     assert.deepStrictEqual(k, [true, true, true, true, true]);
   });
+  await t('Android: sürüm henüz denetlenmediyse tek tıkla APK kurucusunu başlatır', async () => {
+    const telefon = await sayfa(() => {
+      localStorage.setItem('fc.onboarding.done', 'true');
+      window.AndroidBridge = {
+        httpGet(id) {
+          const manifest = { schema: 1, app: 'bereket-defter', version: '99.0.0',
+            assets: { android: { file: 'BereketDefter.apk', size: 100, sha256: '0'.repeat(64) } } };
+          setTimeout(() => window.__fcHttp(id, { status: 200, body: JSON.stringify(manifest) }), 30);
+        },
+        apkUpdate(plan) {
+          window.kurulum = JSON.parse(plan);
+          window.__fcApk({ type: 'done' });
+        }
+      };
+    });
+    assert.strictEqual(await telefon.evaluate(() => FC.updater.state().status), 'idle');
+    await telefon.locator('.topbar .update-act').click();
+    await telefon.waitForFunction(() => window.kurulum && FC.updater.state().status === 'done');
+    assert.strictEqual(await telefon.evaluate(() => window.kurulum.version), '99.0.0');
+    await telefon.close();
+  });
   await t('sürüm ve şemalar (falcon varsayılan, klasik kayıtlı)', async () => {
     const r = await p.evaluate(() => ({ v: APP_VERSION, s: document.documentElement.getAttribute('data-scheme'), k: FC.look.schemes().indexOf('klasik') >= 0 }));
     assert.ok(/^\d+\.\d+\.\d+$/.test(r.v)); assert.strictEqual(r.s, 'falcon'); assert.ok(r.k);

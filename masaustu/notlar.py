@@ -1,6 +1,11 @@
 """Sürüm notları ("neler yeni" penceresi + GitHub sürüm notları). En yeni sürüm EN ÜSTTE.
 araclar/surum_yaz.py ilk kaydı release-notes.json'a yazar (CI latest.json notları)."""
 NOTES = {
+    "1.22.2": {
+        "tr": "Windows ve Android: Sağ üstteki Güncelle düğmesi, yeni sürümü denetler ve varsa aynı tıklamayla kurulumu başlatır. Android, kurulum için sistem onayı ister.",
+        "en": "Windows and Android: The Update button checks for a new version and starts installation with the same click. Android asks for system confirmation.",
+        "ar": "ويندوز وأندرويد: يتحقق زر «تحديث» من وجود إصدار جديد ويبدأ تثبيته بالضغطة نفسها. يطلب أندرويد تأكيد التثبيت.",
+    },
     "1.22.1": {
         "tr": "Telefon: «Güncelleme yapılamadı: Failed to fetch» hatası giderildi. Güncelleme denetimi ve indirme artık telefonun kendi bağlantısıyla yapılır; Güncelle'ye bir kez basmak yeter (yüzde, MB, kalan MB ve hız gösterilir). Kayıtlar korunur.",
         "en": "Phone: fixed the «Update failed: Failed to fetch» error. Update checks and downloads now use the phone's own connection; one press of Update is enough (percentage, MB, MB remaining and speed are shown). Records are kept.",

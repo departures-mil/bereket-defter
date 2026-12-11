@@ -155,6 +155,12 @@ def kontrol(win, shell):
     tb = shell.topbar
     sonuc["ust"] = [b.property("fcWin") or b.text() for b in tb.actions.findChildren(QPushButton) if b.isVisibleTo(win)]
     sonuc["sync"] = hasattr(tb, "sync_btn") and hasattr(tb, "lan_btn") and hasattr(tb, "upd_btn")
+    updates = a.fc.updates
+    actions = []
+    updates.check = lambda: actions.append("check")
+    updates.run = lambda: actions.append("run")
+    tb.upd_btn.click()
+    sonuc["guncelle"] = actions
     sonuc["tam"] = win.isFullScreen()
     shell.show_page("ayarlar")
     g = shell.grid
@@ -181,6 +187,7 @@ sys.exit(main.main())
     assert r.returncode == 0, r.stdout + r.stderr
     s = json.load(open(tmp_path / "s.json"))
     assert s["sync"] and s["tam"] and s["rtl"] and s["iletisim_son"] and s["lan"]
+    assert s["guncelle"] == ["run"]
     assert s["ust"][-4:] == ["minimize", "half", "fullscreen", "close"], s["ust"]
 
 

@@ -133,7 +133,7 @@
       FC.host.net = { download: function (url) { return yerelGet(url).then(function (t) { return new TextEncoder().encode(t); }); } };
     }
     (function () {
-      var U = FC.updater, son = U.state(), ust = null, aboneler = [], calisiyor = false;
+      var U = FC.updater, son = U.state(), ust = null, aboneler = [], calisiyor = false, denetim = null;
       function durum() { var s = {}, k; for (k in son) s[k] = son[k]; if (ust) for (k in ust) s[k] = ust[k]; return s; }
       function yay() { var s = durum(); aboneler.slice().forEach(function (f) { try { f(s); } catch (e) { /* yok */ } }); }
       function ayarla(p) { ust = ust || {}; for (var k in p) ust[k] = p[k]; yay(); }
@@ -143,11 +143,17 @@
       W.state = durum;
       W.subscribe = function (f) { aboneler.push(f); try { f(durum()); } catch (e) { /* yok */ } return function () { aboneler = aboneler.filter(function (x) { return x !== f; }); }; };
       W.errorText = function (c) { return c === 'IZIN' ? T('bd.izin') : U.errorText(c); };
-      W.check = function (o) { if (!calisiyor) ust = null; return U.check(o); };
+      W.check = function (o) {
+        if (denetim) return denetim;
+        if (calisiyor) return Promise.resolve(son.plan);
+        ust = null;
+        denetim = U.check(o).finally(function () { denetim = null; });
+        return denetim;
+      };
       W.run = async function () {
         if (calisiyor) return;
-        var p = son.plan || (await U.check());
-        if (!p) { if (son.error) yay(); return; }
+        var p = denetim ? await denetim : son.plan || await W.check();
+        if (!p || calisiyor) return;
         calisiyor = true;
         var tr = { patch: FC.progress.tracker(p.mode === 'patch' ? p.size : 0), full: FC.progress.tracker(p.full.size) };
         var bas = { done: 0, total: p.size, pct: 0, remaining: p.size, speed: 0 };
@@ -218,6 +224,13 @@
       sync: { state: 'off', onClick: function () { App.syncNow(); } },
       lan: { onClick: function () { Forms.sync(); setTimeout(function () { var b = document.querySelector('.lan-box'); if (b) b.scrollIntoView({ block: 'center' }); }, 150); } }
     });
+    if (FC.host.kind === 'android' && FC.host.can.update) {
+      var updateButton = header.querySelector('.update-act');
+      updateButton.addEventListener('click', function () {
+        // Üst çubuğun açtığı denetim tamamlanınca ikinci tık beklemeden kur.
+        if (FC.updater.state().status === 'checking') FC.updater.run().catch(function () {});
+      });
+    }
     tb.setLan(typeof Lan !== 'undefined' && Lan.busy ? 'busy' : (Lan.cfg().last ? 'on' : 'off'));
     esitleDurum();
   }

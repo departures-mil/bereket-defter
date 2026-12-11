@@ -2484,6 +2484,13 @@ def build_app(app, db, first_start=True):
 
     shell.tb = shell.topbar.mount(sync={"on_click": esitle}, lan={"on_click": wifi}, update=app.fc.updates,
                                   before=[app.fc.ann.button()] if app.fc.ann is not None else None)
+    if app.fc.updates is not None:
+        def guncelle():
+            shell.tb.show_result = True
+            app.fc.updates.run()
+
+        shell.tb.upd_btn.clicked.disconnect(shell.tb._upd_click)
+        shell.tb.upd_btn.clicked.connect(guncelle)
 
     def build_defter(first=False):
         old = shell.defter
@@ -2642,6 +2649,7 @@ def main():
                 fccore.storage.set("whatsnew.seen", "1.20.0")
     fcstyle.register_scheme("klasik", dark=KLASIK["dark"], light=KLASIK["light"], label=KLASIK["label"])
     core = fccore.init(app, app_id=APP_ID, repo="bereket-defter", version=APP_VERSION, data_dir=db.dir, announcements=True,
+                       updater_kwargs={"auto_install": False},
                        agent=False)   # kendi Asistan Agent bağlantısı (fc_agent.py)
     from fccore import whatsnew
     from notlar import NOTES
