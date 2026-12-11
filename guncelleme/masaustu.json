@@ -1,9 +1,9 @@
 {
- "surum": "1.22.0",
- "kod": "1_22_0",
- "dosya": "masaustu-1_22_0.zip",
- "sha256": "92dd56f635dc5232d3508d610762ae6b12f5eed49a1d8c3954737dd6c1e3d3f3",
- "boyut": 212156,
- "notlar": "Bereket Defter 1.22.0 yeni kurulum programıyla geliyor. Güncellemeden sonra açılan pencerede \"İndir ve kur\"a basın; kayıtlarınız olduğu gibi kalır.\n\nGüvenlik: PIN kilidi (açılışta ve boşta kalınca), tutarları gizle düğmesi (👁), her gün otomatik yedek ve önizlemeli «eksikleri geri getir» (hiçbir kaydı silmez, üzerine yazmaz)\nYeni Raporlar sayfası: genel durum ve dolar karşılığı (elle kur), yaşlandırma, en büyük bakiyeler, aylık hareket grafiği, vadesi geçenler; CSV dışa / içe aktarma\nKişiye mesaj / mutabakat: bakiye bildirimi, kibar ödeme hatırlatması, hesap kapandı (Türkçe, İngilizce, Arapça; WhatsApp · Telegram · kopyala)\nTaksit planı (her taksit için hatırlatıcı) ve Bakara 282'ye uygun borç senedi (kâtip ve iki şahit; PDF / yazdır)\nHızlı kayıt: «Ahmet'e 500 TL verdim» yazın, kayıt hazırlanır (internet gerekmez)\nKişilere etiket (aile, iş…) ve etiket süzgeci; vadesi geçenler ⏰ ile işaretli; silinen kayıt için «Geri al»; klavye kısayolları (masaüstü)",
- "tarih": "2026-11-25 23:54"
+ "surum": "1.22.2",
+ "kod": "1_22_2",
+ "dosya": "masaustu-1_22_2.zip",
+ "sha256": "0280512815a4efce7836d23e46576cf9d8f6988d225c7581e3f78806292d9c70",
+ "boyut": 211035,
+ "notlar": "Bereket Defter 1.22.2 yeni kurulum programıyla geliyor. Güncellemeden sonra açılan pencerede \"İndir ve kur\"a basın; kayıtlarınız olduğu gibi kalır.\n\nWindows ve Android: Sağ üstteki Güncelle düğmesi, yeni sürümü denetler ve varsa aynı tıklamayla kurulumu başlatır. Android, kurulum için sistem onayı ister.",
+ "tarih": "2026-12-11 19:35"
 }
