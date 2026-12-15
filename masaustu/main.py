@@ -1811,7 +1811,7 @@ class MainWindow(QWidget):
 
         g = getattr(self.db, "guvenlik", None)
         for seq, fn in (("Ctrl+N", lambda: self.add_tx("VERDIM")), ("Ctrl+Shift+N", lambda: self.add_tx("ALDIM")),
-                        ("Ctrl+K", lambda: self.hizli_kayit("")), ("Ctrl+F", lambda: (self.search.setFocus(), self.search.selectAll())),
+                        ("Ctrl+K", lambda: self.hizli_kayit("")),
                         ("Ctrl+P", self.statement), ("Ctrl+M", self.mesaj),
                         ("Ctrl+R", lambda: self.shell is not None and self.shell.show_page("rapor")),
                         ("Ctrl+H", lambda: self.gizle_degistir(not ekler.GIZLE[0])),
@@ -2469,6 +2469,18 @@ def build_app(app, db, first_start=True):
     if not hasattr(db, "guvenlik"):   # v1.22: PIN kilidi, tutar gizleme, otomatik yedek (bu cihaza özel ayarlar)
         db.guvenlik = ekler.Guvenlik(db)
     db.guvenlik.win = win
+
+    def focus_person_search():
+        if db.guvenlik.kilitli():
+            return True
+        if shell.defter and shell.defter.search.isVisible():
+            shell.defter.search.setFocus()
+            shell.defter.search.selectAll()
+            return True
+        return False
+
+    from page_find import install_find
+    win.find_panel = install_find(win, i18n.lang, focus_person_search)
     shell.rapor = ekler.RaporSayfasi(db, shell)
     shell.page("rapor", "bd.nav.rapor", "gauge", shell.rapor, sub="bd.rapor.sub", scroll=False)
 
