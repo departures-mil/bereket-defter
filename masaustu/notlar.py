@@ -1,6 +1,8 @@
 """Sürüm notları ("neler yeni" penceresi + GitHub sürüm notları). En yeni sürüm EN ÜSTTE.
 araclar/surum_yaz.py ilk kaydı release-notes.json'a yazar (CI latest.json notları)."""
 NOTES = {
+    '1.22.5': {'tr': 'Yedekte eksik belge varsa geri yükleme sırasında ayrıntılarını görün. Kişisel sunucu rehberi ve eşlenmiş cihazlar arasında canlı eşitleme eklendi.', 'en': 'See missing documents when restoring a backup. Includes a personal server guide and live sync for paired devices.', 'ar': 'راجع المستندات المفقودة عند استعادة النسخة الاحتياطية. يتضمن دليل الخادم الشخصي والمزامنة بين الأجهزة المقترنة.'},
+    '1.22.4': {'tr':'Kişisel sunucu rehberi ve eşleşmiş cihazlarda canlı kayıt eşitleme.','en':'Personal server guide and live record sync.','ar':'دليل الخادم الشخصي ومزامنة السجلات.'},
     '1.22.3': {'tr': 'Windows uygulamasında Ctrl+F ile ekrandaki kelimeleri arayabilirsiniz.', 'en': 'Use Ctrl+F to find words on the current screen in the Windows app.', 'ar': 'يمكنك البحث عن الكلمات في الشاشة الحالية لتطبيق ويندوز باستخدام Ctrl+F.'},
     "1.22.2": {
         "tr": "Windows ve Android: Sağ üstteki Güncelle düğmesi, yeni sürümü denetler ve varsa aynı tıklamayla kurulumu başlatır. Android, kurulum için sistem onayı ister.",

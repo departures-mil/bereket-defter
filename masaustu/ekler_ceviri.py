@@ -74,6 +74,8 @@ i18n.T.update({
     "Şimdi yedek al": ("Back up now", "نسخ احتياطي الآن"),
     "Eksikleri geri getir": ("Recover missing items", "استرجاع الناقص"),
     "Bu dosya geçerli bir yedek değil.": ("This file is not a valid backup.", "هذا الملف ليس نسخة احتياطية صالحة."),
+    "{} belgenin dosyası ZIP içinde yok; bu belgeler geri getirilemez.": (
+        "{} document files are missing from the ZIP and cannot be restored.", "ملفات {} من المستندات غير موجودة في ZIP، لذلك يتعذّر استعادتها."),
     "Kayıt": ("Record", "سجل"),
     "Hatırlatıcı": ("Reminder", "تذكير"),
     "{}: {} (bu cihazda eksik: {})": ("{}: {} (missing on this device: {})", "{}: {} (الناقص على هذا الجهاز: {})"),

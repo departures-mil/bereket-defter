@@ -48,9 +48,43 @@ def local_ips():
     return out
 
 
+
+class RecordRevision:
+    """Read committed row revisions only when another SQLite connection commits."""
+    def __init__(self, path, tables, stamp):
+        import uuid
+        self.path = path
+        self.tables = tables
+        self.stamp = stamp
+        self.session = uuid.uuid4().hex
+        self.lock = threading.Lock()
+        self.connection = None
+        self.data_version = None
+        self.summary = None
+        self.number = 0
+
+    def current(self):
+        import sqlite3
+        from pathlib import Path
+        with self.lock:
+            if self.connection is None:
+                uri = Path(self.path).resolve().as_uri() + "?mode=ro"
+                self.connection = sqlite3.connect(uri, uri=True, check_same_thread=False, isolation_level=None)
+            con = self.connection
+            version = con.execute("PRAGMA data_version").fetchone()[0]
+            if version != self.data_version:
+                rows = tuple(tuple(con.execute("SELECT uid, " + self.stamp + " FROM " + table +
+                                               " ORDER BY uid")) for table in self.tables)
+                if rows != self.summary:
+                    self.summary = rows
+                    self.number += 1
+                self.data_version = version
+            return self.session + "." + str(self.number)
+
 class LanServer:
     def __init__(self, engine, version=""):
         self.engine = engine
+        self.record_revision = RecordRevision(engine.db_path, ("persons","transactions","photos","reminders","history","tombstones"), "m")
         self.version = version
         self.httpd = None
         self.error = ""
@@ -133,6 +167,8 @@ class LanServer:
                 if not srv.key_ok(body.get("key")):
                     return self._send(403, {"error": "key"})
                 kind = self.path.split("?")[0].rsplit("/", 1)[-1]
+                if kind == "revision":
+                    return self._send(200, {"version": srv.record_revision.current()})
                 if kind not in ("sync", "blob", "upload"):
                     return self._send(404, {"error": "not found"})
                 res = srv.engine.lan_call(kind, body)

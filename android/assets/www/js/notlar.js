@@ -1,5 +1,45 @@
 /* OTOMATİK: araclar/surum_yaz.py ← masaustu/notlar.py ("neler yeni" penceresi). Elle düzenlemeyin. */
 window.BEREKET_NOTES = {
+ "1.22.4": {
+  "tr": "Kişisel sunucu rehberi ve eşleşmiş cihazlarda canlı kayıt eşitleme.",
+  "en": "Personal server guide and live record sync.",
+  "ar": "دليل الخادم الشخصي ومزامنة السجلات."
+ },
+ "1.22.3": {
+  "tr": "Windows uygulamasında Ctrl+F ile ekrandaki kelimeleri arayabilirsiniz.",
+  "en": "Use Ctrl+F to find words on the current screen in the Windows app.",
+  "ar": "يمكنك البحث عن الكلمات في الشاشة الحالية لتطبيق ويندوز باستخدام Ctrl+F."
+ },
+ "1.22.2": {
+  "tr": "Windows ve Android: Sağ üstteki Güncelle düğmesi, yeni sürümü denetler ve varsa aynı tıklamayla kurulumu başlatır. Android, kurulum için sistem onayı ister.",
+  "en": "Windows and Android: The Update button checks for a new version and starts installation with the same click. Android asks for system confirmation.",
+  "ar": "ويندوز وأندرويد: يتحقق زر «تحديث» من وجود إصدار جديد ويبدأ تثبيته بالضغطة نفسها. يطلب أندرويد تأكيد التثبيت."
+ },
+ "1.22.1": {
+  "tr": "Telefon: «Güncelleme yapılamadı: Failed to fetch» hatası giderildi. Güncelleme denetimi ve indirme artık telefonun kendi bağlantısıyla yapılır; Güncelle'ye bir kez basmak yeter (yüzde, MB, kalan MB ve hız gösterilir). Kayıtlar korunur.",
+  "en": "Phone: fixed the «Update failed: Failed to fetch» error. Update checks and downloads now use the phone's own connection; one press of Update is enough (percentage, MB, MB remaining and speed are shown). Records are kept.",
+  "ar": "الهاتف: أُصلح خطأ «تعذّر التحديث: Failed to fetch». أصبح فحص التحديث وتنزيله يتمّان عبر اتصال الهاتف نفسه؛ تكفي ضغطة واحدة على «تحديث» (تُعرض النسبة المئوية والحجم بالميغابايت والمتبقي والسرعة). السجلات محفوظة."
+ },
+ "1.22.0": {
+  "tr": "Güvenlik: PIN kilidi (açılışta ve boşta kalınca), tutarları gizle düğmesi (👁), her gün otomatik yedek ve önizlemeli «eksikleri geri getir» (hiçbir kaydı silmez, üzerine yazmaz)\nYeni Raporlar sayfası: genel durum ve dolar karşılığı (elle kur), yaşlandırma, en büyük bakiyeler, aylık hareket grafiği, vadesi geçenler; CSV dışa / içe aktarma\nKişiye mesaj / mutabakat: bakiye bildirimi, kibar ödeme hatırlatması, hesap kapandı (Türkçe, İngilizce, Arapça; WhatsApp · Telegram · kopyala)\nTaksit planı (her taksit için hatırlatıcı) ve Bakara 282'ye uygun borç senedi (kâtip ve iki şahit; PDF / yazdır)\nHızlı kayıt: «Ahmet'e 500 TL verdim» yazın, kayıt hazırlanır (internet gerekmez)\nKişilere etiket (aile, iş…) ve etiket süzgeci; vadesi geçenler ⏰ ile işaretli; silinen kayıt için «Geri al»; klavye kısayolları (masaüstü)",
+  "en": "Security: PIN lock (at start and when idle), a hide-amounts button (👁), a daily automatic backup and a «recover missing items» option with preview (never deletes or overwrites a record)\nNew Reports page: overall position and USD equivalent (manual rates), aging, largest balances, monthly activity chart, overdue items; CSV export / import\nMessage / reconcile with a person: balance notice, polite payment reminder, account settled (Turkish, English, Arabic; WhatsApp · Telegram · copy)\nInstalment plan (a reminder for each instalment) and a promissory note following al-Baqarah 2:282 (scribe and two witnesses; PDF / print)\nQuick entry: type «gave Ahmet 500 TL» and the record is prepared (no internet needed)\nTags for people (family, work…) with a tag filter; overdue people marked with ⏰; «Undo» after deleting; keyboard shortcuts (desktop)",
+  "ar": "الأمان: قفل برمز PIN (عند الفتح وعند عدم الاستخدام)، وزر لإخفاء المبالغ (👁)، ونسخة احتياطية تلقائية يومية، وخيار «استرجاع الناقص» مع معاينة (لا يحذف أي سجل ولا يكتب فوقه)\nصفحة تقارير جديدة: الوضع العام وما يعادله بالدولار (سعر صرف يدوي)، أعمار الأرصدة، أكبر الأرصدة، رسم الحركة الشهرية، المتأخرات؛ تصدير / استيراد CSV\nرسالة / مطابقة حساب مع الشخص: إشعار الرصيد، تذكير لطيف بالسداد، إغلاق الحساب (بالتركية والإنجليزية والعربية؛ WhatsApp · Telegram · نسخ)\nخطة أقساط (تذكير لكل قسط) وسند دين وفق آية الدين (البقرة: 282) بكاتب وشاهدين؛ PDF / طباعة\nإدخال سريع: اكتب «أعطيت أحمد 500 ليرة تركية» فيُجهَّز السجل (دون إنترنت)\nوسوم للأشخاص (عائلة، عمل…) مع تصفية حسب الوسم؛ تمييز المتأخرين بـ⏰؛ «تراجع» بعد الحذف؛ اختصارات لوحة المفاتيح (الحاسوب)"
+ },
+ "1.21.4": {
+  "tr": "Güncelleme sırasında \"Programdan çıkmak istiyor musunuz?\" sorusu artık çıkmaz; güncelleme kendiliğinden tamamlanır.",
+  "en": "The \"Do you want to quit?\" question no longer appears during an update; the update completes by itself.",
+  "ar": "لم يعد سؤال «هل تريد الخروج من البرنامج؟» يظهر أثناء التحديث؛ يكتمل التحديث تلقائياً."
+ },
+ "1.21.3": {
+  "tr": "Eski sürümlerden bu sürüme geçiş bir kez tam kurulumla yapılır (eski güncelleyicideki siyah pencere sorunu yaşanmaz). Sonraki güncellemeler yine arka planda, kendiliğinden. Kayıtlar korunur.",
+  "en": "Moving from older versions to this one is done once with a full install (avoids the black-window problem of the old updater). Later updates again run by themselves in the background. Records are kept.",
+  "ar": "يتم الانتقال من الإصدارات القديمة إلى هذا الإصدار مرة واحدة بتثبيت كامل (تجنباً لمشكلة النوافذ السوداء في المحدِّث القديم). التحديثات اللاحقة تتم تلقائياً في الخلفية. تبقى السجلات محفوظة."
+ },
+ "1.21.2": {
+  "tr": "Güncellemeler artık tamamen kendiliğinden: yeni sürüm arka planda sessizce indirilir, program kapanınca pencere açmadan kurulur; bir sonraki açılışta yeni sürüm gelir. Hemen kurmak için Güncelle → «Şimdi kur ve yeniden aç». Kurulum gereken güncellemeler de sessiz yapılır. Kayıtlara dokunulmaz.",
+  "en": "Updates are now fully automatic: the new version downloads quietly in the background and installs without any window when the program closes; the next start opens the new version. To install right away: Update → «Install now and reopen». Updates that need the installer also run silently. Records are not touched.",
+  "ar": "أصبحت التحديثات تلقائية بالكامل: يُنزَّل الإصدار الجديد بهدوء في الخلفية ويُثبَّت دون أي نافذة عند إغلاق البرنامج، ويُفتح الإصدار الجديد في المرة التالية. للتثبيت فوراً: تحديث ← «ثبّت الآن وأعد الفتح». التحديثات التي تحتاج إلى برنامج التثبيت تتم بصمت أيضاً. لا تُمَسّ السجلات."
+ },
  "1.21.1": {
   "tr": "Defter ekranındaki hadisler İngilizce ve Arapça (asıl metniyle) gösterilir\nSürüm rozeti tam sürümü gösterir (v1.21.1)\nArapça: kalan süre \"د / ث\" ile; Asistan Agent kartında metin kesilmiyor\nSol alttaki ✦ düğmesinin simgesi yeniden görünüyor",
   "en": "The hadiths on the ledger screen are shown in English and Arabic (original text)\nThe version badge shows the full version (v1.21.1)\nArabic: remaining time uses \"د / ث\"; text in the Assistant Agent card is no longer cut off\nThe ✦ button at the bottom left shows its icon again",

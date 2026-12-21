@@ -464,10 +464,13 @@ class YedekDialog(QDialog):
         for k, ad in (("kisi", _("Kişi")), ("kayit", _("Kayıt")), ("hatirlatici", _("Hatırlatıcı")), ("belge", _("Belge"))):
             satir.append(_("{}: {} (bu cihazda eksik: {})").format(ad, o[k], o[k + "_eksik"]))
         eksik = sum(o[k] for k in o if k.endswith("_eksik"))
+        dosyasi_yok = o["belge_dosyasi_yok"]
         satir += ["", _("Geri getirilecek bir şey yok; bu yedekteki her şey bu cihazda var.") if not eksik else
                   _("Bu yedekte olup bu cihazda olmayan {} öğe var.").format(eksik)]
+        if dosyasi_yok:
+            satir.append(_("{} belgenin dosyası ZIP içinde yok; bu belgeler geri getirilemez.").format(dosyasi_yok))
         self.bilgi.setText("<br>".join(satir))
-        self.geri.setEnabled(eksik > 0)
+        self.geri.setEnabled(eksik > dosyasi_yok)
         self._yol = yol
 
     def dosya(self):

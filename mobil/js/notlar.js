@@ -1,5 +1,15 @@
 /* OTOMATİK: araclar/surum_yaz.py ← masaustu/notlar.py ("neler yeni" penceresi). Elle düzenlemeyin. */
 window.BEREKET_NOTES = {
+ "1.22.5": {
+  "tr": "Yedekte eksik belge varsa geri yükleme sırasında ayrıntılarını görün. Kişisel sunucu rehberi ve eşlenmiş cihazlar arasında canlı eşitleme eklendi.",
+  "en": "See missing documents when restoring a backup. Includes a personal server guide and live sync for paired devices.",
+  "ar": "راجع المستندات المفقودة عند استعادة النسخة الاحتياطية. يتضمن دليل الخادم الشخصي والمزامنة بين الأجهزة المقترنة."
+ },
+ "1.22.4": {
+  "tr": "Kişisel sunucu rehberi ve eşleşmiş cihazlarda canlı kayıt eşitleme.",
+  "en": "Personal server guide and live record sync.",
+  "ar": "دليل الخادم الشخصي ومزامنة السجلات."
+ },
  "1.22.3": {
   "tr": "Windows uygulamasında Ctrl+F ile ekrandaki kelimeleri arayabilirsiniz.",
   "en": "Use Ctrl+F to find words on the current screen in the Windows app.",

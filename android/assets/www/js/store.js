@@ -4,7 +4,7 @@
 
 const COLS = ["persons", "tx", "docs", "rem", "hist"];
 const FIELDS = {
-  persons: { s: ["name", "phone", "note", "phone2", "wa_phone", "tg_user", "sg_phone", "email", "address", "created_at"],
+  persons: { s: ["name", "phone", "note", "phone2", "wa_phone", "tg_user", "sg_phone", "email", "address", "tags", "created_at"],
              b: ["ch_wa", "ch_tg", "ch_sg", "ch_call"], d: [], i: [] },
   tx: { s: ["person", "ts", "direction", "currency", "description", "created_at", "updated_at"], b: [], d: ["amount"], i: [] },
   docs: { s: ["tx", "name", "ext", "mime", "added_at"], b: [], d: [], i: ["size", "chunks"] },
@@ -99,6 +99,7 @@ const Store = {
   save(col, row, quiet) {
     const old = this.data[col].get(row.id);
     row.m = this._nextM(old);
+    if (typeof personalWrites !== "undefined") personalWrites++;
     row.dirty = 1;
     row.del = false;
     this.data[col].set(row.id, row);
@@ -110,6 +111,7 @@ const Store = {
     const old = this.data[col].get(id);
     if (!old || old.del) return;
     this.archive(col, old, "yerel");
+    if (typeof personalWrites !== "undefined") personalWrites++;
     const row = { id, m: this._nextM(old), del: true, dirty: 1 };
     if (col === "docs") row._ch = old.chunks || 0;   // v1.21: belge dosyası silinmez (arşivden geri alınabilir)
     this.data[col].set(id, row);

@@ -113,3 +113,27 @@ const Lan = {
     return tf("Wi‑Fi eşitleme hatası: {}", k);
   },
 };
+
+// Only paired devices exchange authenticated revision numbers. A full merge runs on change.
+let personalPeer = "", personalRevision = "", personalWrites = 0, acknowledgedWrites = -1;
+async function personalWatch() {
+  let delay = 450;
+  try {
+    if (document.hidden || Lan.busy || localStorage.getItem("personal-live") === "off") return;
+    const cfg = Lan.cfg();
+      if (!cfg.host || !Lan.supported()) return;
+      const peer = Lan.base(cfg.host);
+      const key = cfg.code || await Lan.uidKey();
+      if (!key) return;
+      const event = await Lan.post(peer, "revision", {key}, 4000);
+    if (!event || typeof event.version !== "string") { delay = 8000; return; }
+    if (peer !== personalPeer || event.version !== personalRevision || acknowledgedWrites !== personalWrites) {
+      const writes = personalWrites;
+      const result = await Lan.run(cfg.host, cfg.code);
+      if (result) { personalPeer = peer; personalRevision = event.version; acknowledgedWrites = writes; }
+      else delay = 4000;
+    }
+  } catch { delay = 4000; }
+  finally { setTimeout(personalWatch, delay); }
+}
+setTimeout(personalWatch, 2500);

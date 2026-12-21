@@ -14,7 +14,9 @@ import shutil
 import sqlite3
 import tempfile
 import zipfile
+from contextlib import ExitStack
 from datetime import datetime, timedelta
+from pathlib import Path, PurePosixPath
 
 CURRENCIES = ("USD", "TRY", "SYP")
 SYMBOLS = {"USD": "$", "TRY": "₺", "SYP": "£S"}
@@ -129,6 +131,11 @@ def _uids(con, tablo):
         return set()
 
 
+def _belge_zip_yolu(dosya):
+    # Windows veritabanındaki ters eğik çizgiler ZIP üye adlarında '/' olur.
+    return PurePosixPath(dosya.replace("\\", "/"))
+
+
 def yedek_ozet(db, zip_path):
     """Yedekte kaç kişi / kayıt / hatırlatıcı / belge var ve bunlardan kaçı şu an bu cihazda YOK."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -139,6 +146,15 @@ def yedek_ozet(db, zip_path):
                 yuid = _uids(b, tablo)
                 out[anahtar] = len(yuid)
                 out[anahtar + "_eksik"] = len(yuid - _uids(db.con, tablo))
+            out["belge_dosyasi_yok"] = 0
+            if out["belge_eksik"]:
+                yerel_belgeler = _uids(db.con, "photos")
+                with zipfile.ZipFile(zip_path) as z:
+                    adlar = set(z.namelist())
+                out["belge_dosyasi_yok"] = sum(
+                    1 for f in b.execute("SELECT uid, file FROM photos WHERE uid IS NOT NULL AND uid<>''")
+                    if f["uid"] not in yerel_belgeler and f"fotograflar/{_belge_zip_yolu(f['file'])}" not in adlar
+                )
             return out
         finally:
             b.close()
@@ -167,7 +183,7 @@ def yedekten_eksikleri_getir(db, zip_path):
     def mezar_kaldir(col, uid):
         con.execute("DELETE FROM tombstones WHERE col=? AND uid=?", (col, uid))
 
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory() as tmp, ExitStack() as dosyalar, con:
         b = _yedek_ac(zip_path, tmp)
         try:
             pid_of = {r["uid"]: r["id"] for r in con.execute("SELECT id, uid FROM persons")}
@@ -199,20 +215,25 @@ def yedekten_eksikleri_getir(db, zip_path):
                     tuid = btid.get(f["tx_id"])
                     if not f["uid"] or f["uid"] in var or tuid not in tid_of:
                         continue
-                    ad = "fotograflar/" + f["file"]
-                    hedef = os.path.join(db.photo_dir, f["file"])
-                    if not os.path.exists(hedef):
-                        if ad not in adlar:
-                            continue
-                        os.makedirs(os.path.dirname(hedef), exist_ok=True)
-                        with z.open(ad) as kaynak, open(hedef, "wb") as cikti:
-                            shutil.copyfileobj(kaynak, cikti)
-                    ekle("photos", f, tx_id=tid_of[tuid], blobs_up=0)
+                    yedekteki_dosya = _belge_zip_yolu(f["file"])
+                    ad = f"fotograflar/{yedekteki_dosya}"
+                    if ad not in adlar:
+                        continue
+                    tid = tid_of[tuid]
+                    uzanti = re.sub(r"[^.\w-]", "", yedekteki_dosya.suffix)
+                    dosya = Path(str(tid), dbm.new_uid() + uzanti)
+                    hedef = Path(db.photo_dir, dosya)
+                    hedef.parent.mkdir(parents=True, exist_ok=True)
+                    with z.open(ad) as kaynak, hedef.open("xb") as cikti:
+                        dosyalar.callback(hedef.unlink, missing_ok=True)
+                        shutil.copyfileobj(kaynak, cikti)
+                    ekle("photos", f, tx_id=tid, file=str(dosya), blobs_up=0)
                     mezar_kaldir("docs", f["uid"])
                     say["belge"] += 1
         finally:
             b.close()
-    con.commit()
+        con.commit()
+        dosyalar.pop_all()
     if any(say.values()):
         db._changed()
     return say

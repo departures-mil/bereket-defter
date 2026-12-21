@@ -31,7 +31,7 @@ function btn(label, cls, fn, attrs) { return h("button", Object.assign({ type: "
 
 const PERSON_EXTRA = [["phone2", "2. Telefon", ""], ["wa_phone", "WhatsApp no", "Boşsa Telefon kullanılır"],
   ["tg_user", "Telegram kullanıcı adı / no", "@kullanici veya +90…"], ["sg_phone", "Signal no", "Boşsa Telefon kullanılır"],
-  ["email", "E-posta", ""], ["address", "Adres", ""]];
+  ["email", "E-posta", ""], ["address", "Adres", ""], ["tags", "Etiketler", "ör. aile, iş, komşu (virgülle ayırın)"]];
 const BOOK_COLS = [["name", "Ad Soyad"], ["phone", "Telefon"], ["phone2", "2. Telefon"], ["wa_phone", "WhatsApp no"],
   ["tg_user", "Telegram kullanıcı adı / no"], ["sg_phone", "Signal no"], ["email", "E-posta"], ["address", "Adres"], ["note", "Not"]];
 const PHONE_KEYS = new Set(["phone", "phone2", "wa_phone", "sg_phone"]);
@@ -528,6 +528,15 @@ const Forms = {
       h("h3", null, t("📶 Wi‑Fi ile eşitleme (internetsiz)")),
       h("p", { class: "muted" }, t("İnternet yokken: telefon ve bilgisayar aynı modeme / Wi‑Fi'a bağlı olsun. Bilgisayardaki ☁ Eşitleme penceresinde yazan adresi ve kodu girin. Aynı bulut hesabındaysanız kod gerekmez.")),
       field(t("Bilgisayarın adresi"), lanHost), field(t("Kod"), lanCode), lanStatus, h("div", { class: "row-btns" }, lanBtn));
+    const help = document.createElement("div"); help.innerHTML = `<details><summary>Kendi sunucumla nasıl eşleştiririm?</summary><p>Windows uygulaması kayıtlarını kendi bilgisayarında tutar. Telefon, başka bir ağdayken kişisel WireGuard sunucun üzerinden bu bilgisayara bağlanır. İki cihazda aynı uygulamayı aç. Bu bağlantı için bir Falcon bulut hesabı gerekmez.</p>
+<details open><summary>1 · Sunucuyu hazırla</summary><p>Kendi yönettiğin, internetten erişilebilen bir Linux sunucu seç. Evde sunucu kullanıyorsan modeminde WireGuard için seçtiğin UDP portunu o sunucuya yönlendir. Operatörün gelen bağlantıya izin vermiyorsa genel IP adresi olan kendi sunucunu kullan. Uygulamanın eşitleme portunu internete açma.</p><p>Sunucuda PiVPN kurulumunu başlat, WireGuard seç, cihazların ulaşabildiği sunucu adresini ve UDP portunu gir. Kurulumun sonunda bunları kontrol et. <a href="https://docs.pivpn.io/install/">PiVPN kurulum adımları</a></p></details>
+<details><summary>2 · Her cihaz için ayrı profil oluştur</summary><p>Sunucuda <code>pivpn add</code> çalıştırıp ilk profile <b>bilgisayar</b> adını ver. Komutu tekrarla ve ikinci profile <b>telefon</b> adını ver. Windows ve Android için WireGuard uygulamasını kur. <a href="https://www.wireguard.com/install/">WireGuard indirmeleri</a></p></details>
+<details><summary>3 · Cihazları özel ağa bağla</summary><ol><li>Bilgisayar profilinin .conf dosyasını güvenli biçimde Windows’a aktar. WireGuard’da dosyadan tünel içe aktarmayı seç ve tüneli etkinleştir.</li><li>Sunucuda <code>pivpn -qr</code> çalıştır ve telefon profilini seç. Android’de WireGuard’ın + düğmesinden QR kodunu tara ve tüneli aç. Bu kod telefona özel erişim anahtarı içerir.</li><li>Sunucuda <code>pivpn -c</code> ile her iki cihazın bağlantısını kontrol et. Her profil karşı cihazın tünel IP adresine trafik yönlendirmeli ve sunucu iki eş arasındaki yönlendirmeye izin vermeli. Windows güvenlik duvarında uygulama portuna yalnız kendi telefonunun tünel IP adresinden erişim ver.</li></ol><a href="https://docs.pivpn.io/wireguard/">Profil ve bağlantı yardımı</a></details>
+<details><summary>4 · Uygulamadaki kayıtları eşleştir</summary><p>Kişisel sunucu yolunu kullanmak istiyorsan önce uygulamada etkin bir bulut eşleşmesi varsa bağlantısını kaldır. Windows uygulamasında Wi-Fi eşitlemesini aç. Android’de aynı uygulamanın eşleştirme ekranından Windows’un gösterdiği uygulama QR kodunu tara. Uygulama elle bağlantı sunuyorsa Windows’un WireGuard IPv4 adresini, uygulamanın gösterdiği portu ve eşleşme kodunu gir. Her uygulama için bu adımı tekrarla.</p><p>“Canlı eşitleme” seçeneği olan sürümlerde telefonda bu seçeneği aç. Bilgisayarı ve uygulamayı açık tut.</p></details>
+<details><summary>5 · Farklı ağda tek kelimeyle dene</summary><ol><li>Telefonda Wi-Fi’yi kapat. Mobil veri ve WireGuard açık kalsın.</li><li>Windows’ta deneme kaydı ekle. Telefonda eşitlemeye dokunmadan kaydın görünmesini bekle.</li><li>Tek bir kelimeyi değiştir ve kaydet. Telefonda aynı kaydın yeni metnini kontrol et.</li><li>Telefonda kaydı sil. Windows’ta uygulamanın silme veya arşivleme sonucunu kontrol et.</li></ol><p>Bağlantı kesildiyse iki tüneli ve uygulamaları yeniden aç. QR ile bulunamayan bilgisayarı tünel IP adresiyle ekle. Telefonu kaybedersen sunucuda <code>pivpn remove</code> ile telefon profilini kaldır ve uygulamada eşleşme anahtarını yenile.</p></details></details>`;
+    const live = h("input", {type:"checkbox"}); live.checked = localStorage.getItem("personal-live") !== "off";
+    live.onchange = () => localStorage.setItem("personal-live", live.checked ? "on" : "off");
+    lanBox.append(help, field("Canlı eşitleme",live));
     lanPaint();
     const entry = Sheets.open({ title: t("☁ Eşitleme"), cls: "form",
       body: h("div", { class: "form-grid" }, status, who,
@@ -554,14 +563,20 @@ const Forms = {
     const items = [
       item("📒", t("Kişi Defteri"), () => Forms.book()),
       item("📄", t("Tüm Kayıtlar Dökümü"), () => Forms.statement(null)),
+      item("✦", t("Hızlı kayıt"), () => Ekler.hizliKayit("")),
+      item("📊", t("Raporlar"), () => Ekler.raporlar()),
+      item("📅", t("Taksit / ödeme planı"), () => Ekler.taksit(App.pid())),
+      item("📜", t("Borç senedi"), () => Ekler.senet(App.pid())),
       item("🔔", t("🔔 Hatırlatıcılar").replace("🔔 ", ""), () => Forms.reminders({})),
       item("☁", t("☁ Eşitleme").replace("☁ ", ""), () => Forms.sync()),
       item("💾", t("Yedek Al"), () => Backup.export()),
       item("♻", t("Yedekten Geri Yükle"), () => Backup.import()),
+      item("🗂", t("Yedekler ve geri getirme"), () => Ekler.yedekler()),
       item("⚙", t("⚙ Ayarlar").replace("⚙ ", ""), () => Forms.settings()),
       item("⬆", t("Güncelleme"), () => Kabuk.guncelle()),
       item("ℹ", t("Hakkında"), () => Forms.about()),
     ];
+    if (Ekler.A.pin) items.push(item("🔒", t("Kilitle"), () => Ekler.kilitle()));
     if (bridgeHas("exitApp")) items.push(item("⏻", t("Çıkış"), async () => {
       if (await Dlg.confirm(t("Programdan çıkmak istiyor musunuz?"), t("Çıkış"))) bridge().exitApp();
     }));

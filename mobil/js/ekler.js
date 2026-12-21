@@ -473,6 +473,7 @@ const Ekler = (() => {
     const tutar = inp({ inputmode: "decimal", dir: "ltr" });
     const cur = curSel("USD");
     const aciklama = inp({});
+    const belge = h("input", { type: "file", multiple: true });
     const uyari = h("div", { class: "hint", hidden: true });
     const kisiUyari = () => { const a = ad.value.trim(); const yeni = a && !kisiler.some(p => kucuk(p.name) === kucuk(a)); uyari.hidden = !yeni; uyari.textContent = tf("“{}” kayıtlı değil; kaydedince yeni kişi olarak eklenir.", a); };
     const ayr = () => {
@@ -485,15 +486,21 @@ const Ekler = (() => {
       kisiUyari();
     };
     cumle.addEventListener("input", ayr); ad.addEventListener("input", kisiUyari);
-    let entry;
+    let entry, saving = false;
     const kaydet = async () => {
+      if (saving) return;
       const a = ad.value.trim();
       if (!a) { await Dlg.alert(t("Kişi adını yazın."), t("Eksik")); return; }
       const v = parseAmount(tutar.value);
       if (!(v > 0)) { await Dlg.alert(t("Tutarı yazın."), t("Eksik")); return; }
-      let p = kisiler.find(x => kucuk(x.name) === kucuk(a));
+      saving = true;
+      const p = Store.persons().find(x => kucuk(x.name) === kucuk(a));
       const pid = p ? p.id : Store.addPerson({ name: a });
-      Store.addTx({ person: pid, ts: nowStr(), direction: yon.get(), currency: cur.value, amount: Math.round(v * 100) / 100, description: aciklama.value });
+      const id = Store.addTx({ person: pid, ts: nowStr(), direction: yon.get(), currency: cur.value, amount: Math.round(v * 100) / 100, description: aciklama.value });
+      for (const file of belge.files) {
+        try { await Store.addDoc(id, file); }
+        catch (e) { await Dlg.alert(tf("{} kopyalanamadı: {}", file.name, e && e.message || e), t("Belge")); }
+      }
       Store.changed();
       Sheets.close(entry);
       const q = $("#hizli-inp"); if (q) q.value = "";
@@ -501,7 +508,7 @@ const Ekler = (() => {
     };
     entry = Sheets.open({ title: t("Hızlı kayıt"), cls: "form",
       body: h("div", { class: "form-grid" }, field(t("Yazın"), cumle, t("Örnekler: “Ali'den 200 dolar aldım” · “received 50$ from John” · “أعطيت محمد 100 دولار”. İnternet gerekmez; aşağıdaki alanları kontrol edip kaydedin.")),
-        field(t("Kişi"), ad), dl, field(t("İşlem"), yon.el), field(t("Tutar"), h("div", { class: "frow" }, tutar, cur)), field(t("Açıklama"), aciklama), uyari),
+        field(t("Kişi"), ad), dl, field(t("İşlem"), yon.el), field(t("Tutar"), h("div", { class: "frow" }, tutar, cur)), field(t("Açıklama"), aciklama), field(t("Dekont / Belgeler"), belge), uyari),
       footer: [btn(t("Vazgeç"), "light", () => Sheets.close(entry)), btn(t("Kaydet"), "primary", kaydet)] });
     ayr();
     if (!metin) setTimeout(() => cumle.focus(), 60);

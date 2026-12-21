@@ -2,6 +2,7 @@
 mesajlar, senet, taksitler, etiketlerin eşitlemeye girmesi."""
 import os
 from datetime import datetime
+from pathlib import Path
 
 import pytest
 
@@ -66,6 +67,45 @@ def test_yedekten_eksikleri_getir_silmez_uzerine_yazmaz(veri, tmp_path):
     assert eski["dirty"] == 1 and len(veri.photos(eski["id"])) == 1 and os.path.isfile(veri.photo_path(veri.photos(eski["id"])[0]))
     assert veri.con.execute("SELECT COUNT(*) FROM tombstones WHERE uid=?", (eski["uid"],)).fetchone()[0] == 0
     assert E.yedekten_eksikleri_getir(veri, yol) == {"kisi": 0, "kayit": 0, "hatirlatici": 0, "belge": 0}
+
+
+@pytest.mark.parametrize("ayirici", ["/", "\\"])
+def test_yedek_belgesi_hedef_kaydin_klasorune_gelir(veri, tmp_path, ayirici):
+    import db as dbm
+    import ekler_cekirdek as E
+
+    kaynak_kisi = veri.add_person("Ahmet")
+    kaynak_kayit = veri.add_tx(kaynak_kisi, "2026-11-01 10:00:00", "VERDIM", "USD", 100, "eski")
+    belge = tmp_path / "fiş.txt"
+    belge.write_bytes(b"orijinal belge")
+    veri.add_photo(kaynak_kayit, str(belge))
+    foto = veri.photos(kaynak_kayit)[0]
+    saklanan_yol = ayirici.join(Path(foto["file"]).parts)
+    veri.con.execute("UPDATE photos SET file=? WHERE id=?", (saklanan_yol, foto["id"]))
+    veri.con.commit()
+    zip_yolu = tmp_path / "yedek.zip"
+    veri.backup(zip_yolu)
+
+    test_profili = tmp_path / "test-profili"
+    test_profili.mkdir()
+    hedef = dbm.DB(str(test_profili / "veriler.db"))
+    try:
+        hedef_kisi = hedef.add_person("Veli")
+        mevcut_kayit = hedef.add_tx(hedef_kisi, "2026-11-02 10:00:00", "ALDIM", "USD", 25, "yeni")
+        belge.write_bytes(b"mevcut belge")
+        hedef.add_photo(mevcut_kayit, str(belge))
+        assert mevcut_kayit == kaynak_kayit
+
+        assert E.yedekten_eksikleri_getir(hedef, zip_yolu)["belge"] == 1
+        gelen = hedef.con.execute("SELECT * FROM photos WHERE uid=?", (foto["uid"],)).fetchone()
+        assert gelen["tx_id"] != kaynak_kayit
+        assert Path(gelen["file"]).parent.name == str(gelen["tx_id"])
+        assert gelen["original_name"] == belge.name
+        assert Path(hedef.photo_path(gelen)).read_bytes() == b"orijinal belge"
+        assert Path(hedef.photo_path(hedef.photos(mevcut_kayit)[0])).read_bytes() == b"mevcut belge"
+        assert E.yedekten_eksikleri_getir(hedef, zip_yolu)["belge"] == 0
+    finally:
+        hedef.con.close()
 
 
 def test_rapor(veri):
