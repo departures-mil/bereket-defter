@@ -112,7 +112,10 @@ jobs:
           $install = Join-Path $env:RUNNER_TEMP 'bereket-install'
           $old = Get-Item "$previous/*win-setup.exe"
           $new = Get-Item 'release/*Setup*.exe'
+          $env:QT_QPA_PLATFORM = 'offscreen'
+          $env:AV_DATA_DIR = Join-Path $env:RUNNER_TEMP 'upgrade-data'
           foreach ($installer in @($old, $new)) {
+            $env:BEREKET_SMOKE = Join-Path $env:RUNNER_TEMP ($installer.BaseName + '.opened')
             $result = Start-Process $installer.FullName -ArgumentList "/S /D=$install" -WindowStyle Hidden -Wait -PassThru
             if ($result.ExitCode) { throw "Kurulum: $($result.ExitCode)" }
             $installed = Get-FileHash "$install/app/BereketDefter.exe"

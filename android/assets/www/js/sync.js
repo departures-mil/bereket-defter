@@ -207,6 +207,10 @@ const Sync = {
     this.emit();
     let changed = false;
     try {
+      if (typeof syncPairedDevice === "function") {
+        try { await syncPairedDevice(); } catch { /* Firebase delivers pending edits when the peer is unreachable. */ }
+      }
+      if (Lan.busy) { this.again = true; return false; }
       await this.ensureToken();
       changed = await this.pull();   // §4: önce PULL, sonra PUSH (eski çevrimdışı düzenleme yenisini ezmesin)
       await this.push();

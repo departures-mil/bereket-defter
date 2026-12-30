@@ -100,7 +100,7 @@ const Lan = {
       const sent = Object.values(docs).reduce((n, a) => n + a.length, 0);
       this.setCfg({ host: String(host).trim(), code: String(code || "").trim(), last: Date.now(), name: res.name || "", lastGot: got });
       if ((got || this._changed) && typeof App !== "undefined") App.onRemoteChange();
-      if (Sync.signedIn()) Sync.runSoon(1500);   // internet varsa Wi‑Fi'dan gelenler buluta da gitsin
+      if (!Sync.running && Sync.cfg().cloudEnabled === true && Sync.signedIn()) Sync.runSoon(1500);   // internet varsa Wi‑Fi'dan gelenler buluta da gitsin
       return { got, sent, files, name: res.name || "" };
     } finally { this.busy = false; }
   },
@@ -116,28 +116,43 @@ const Lan = {
 
 // Only paired devices exchange authenticated revision numbers. A full merge runs on change.
 let personalPeer = "", personalRevision = "", personalWrites = 0, acknowledgedWrites = -1;
+let peerCheck = null;
+
+function syncPairedDevice() {
+  if (peerCheck) return peerCheck;
+  peerCheck = checkPeer().finally(() => { peerCheck = null; });
+  return peerCheck;
+}
+
+async function checkPeer() {
+  if (document.hidden || Lan.busy || localStorage.getItem("personal-live") === "off") return false;
+  const cfg = Lan.cfg();
+  if (!cfg.host || !Lan.supported()) return false;
+  const peer = Lan.base(cfg.host);
+  const key = cfg.code || await Lan.uidKey();
+  if (!key) return false;
+  const event = await Lan.post(peer, "revision", {key}, 4000);
+  if (!event || typeof event.version !== "string") return false;
+  if (peer !== personalPeer || event.version !== personalRevision || acknowledgedWrites !== personalWrites) {
+    const writes = personalWrites;
+    await Lan.run(cfg.host, cfg.code);
+    personalPeer = peer;
+    personalRevision = event.version;
+    acknowledgedWrites = writes;
+  }
+  return true;
+}
+
 async function personalWatch() {
   let delay = 450;
   try {
-    if (document.hidden || Lan.busy || Sync.running || localStorage.getItem("personal-live") === "off") return;
-    const cfg = Lan.cfg();
-      if (!cfg.host || !Lan.supported()) return;
-      const peer = Lan.base(cfg.host);
-      const key = cfg.code || await Lan.uidKey();
-      if (!key) return;
-      const event = await Lan.post(peer, "revision", {key}, 4000);
-    if (!event || typeof event.version !== "string") { delay = 8000; return; }
-    if (peer !== personalPeer || event.version !== personalRevision || acknowledgedWrites !== personalWrites) {
-      const writes = personalWrites;
-      const result = await Lan.run(cfg.host, cfg.code);
-      if (result) { personalPeer = peer; personalRevision = event.version; acknowledgedWrites = writes; }
-      else delay = 4000;
-    }
+    if (!Sync.running && !await syncPairedDevice()) delay = 2500;
   } catch {
     if (personalPeer && Sync.cfg().cloudEnabled === true && Sync.signedIn()) Sync.runSoon(0);
     personalPeer = "";
     delay = 4000;
+  } finally {
+    setTimeout(personalWatch, delay);
   }
-  finally { setTimeout(personalWatch, delay); }
 }
 setTimeout(personalWatch, 2500);
