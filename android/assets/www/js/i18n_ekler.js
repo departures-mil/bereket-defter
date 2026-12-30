@@ -572,17 +572,5 @@ window.I18N_MOBILE = Object.assign(window.I18N_MOBILE || {}, {
 "Kilitle": [
 "Lock",
 "قفل"
-],
-"Yeni sürüm": [
-"New version",
-"إصدار جديد"
-],
-"Şimdi güncelle": [
-"Update now",
-"تحديث الآن"
-],
-"Daha sonra": [
-"Later",
-"لاحقاً"
 ]
 });

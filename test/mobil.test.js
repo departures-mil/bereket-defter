@@ -191,6 +191,15 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
         window.__fcApk({ type: 'installing' }); window.__fcApk({ type: 'done', result: 'done' }); }, 30); }
     };`;
   const p3 = await sayfa(SAHTE);
+  const later = p3.getByRole('button', {name: 'Daha sonra', exact: true});
+  await p3.evaluate(() => FC.updater.check());
+  await later.click();
+  await p3.evaluate(() => FC.updater.check());
+  assert.strictEqual(await later.count(), 0);
+  await p3.reload();
+  await p3.waitForSelector('.topbar');
+  await p3.evaluate(() => FC.updater.check());
+  await later.click();
   await t('Android güncellemesi: yerel denetim + yerel indirme (CORS yok)', async () => {
     const r = await p3.evaluate(async () => {
       const durumlar = []; FC.updater.subscribe(s => durumlar.push(s.status));

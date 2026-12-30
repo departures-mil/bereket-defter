@@ -101,6 +101,24 @@ jobs:
           & $nsis /V2 "/DVERSION=$v" "/DSRC=$pwd\dist\BereketDefter" "/DOUT=$pwd\release\BereketDefter-Setup-$v.exe" paket\kurulum.nsi
           if ($LASTEXITCODE -ne 0) { exit 1 }
           Get-ChildItem release | Format-Table Name, Length
+      - name: Önceki Windows kurucusundan sessiz yükseltme
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $previous = Join-Path $env:RUNNER_TEMP 'previous'
+          gh release download --pattern '*win-setup.exe' --dir $previous
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $install = Join-Path $env:RUNNER_TEMP 'bereket-install'
+          $old = Get-Item "$previous/*win-setup.exe"
+          $new = Get-Item 'release/*Setup*.exe'
+          foreach ($installer in @($old, $new)) {
+            $result = Start-Process $installer.FullName -ArgumentList "/S /D=$install" -WindowStyle Hidden -Wait -PassThru
+            if ($result.ExitCode) { throw "Kurulum: $($result.ExitCode)" }
+            $installed = Get-FileHash "$install/app/BereketDefter.exe"
+            if (!$installed) { throw 'Eksik EXE' }
+          }
+          if ($installed.Hash -ne (Get-FileHash dist/BereketDefter/BereketDefter.exe).Hash) { throw 'Kurulu EXE farklı' }
       - uses: actions/upload-artifact@v4
         with:
           name: release-win
@@ -156,6 +174,41 @@ jobs:
           [ "$yeni" = "$eski" ] || { echo "::error::APK başka anahtarla imzalandı; kurulu telefonlar güncelleyemez"; exit 1; }
           ls -la release && sha256sum release/*
           echo "apk=true" >> "$GITHUB_OUTPUT"
+      - name: Yalıtılmış Android emülatöründe önceki APK üzerinden yükseltme
+        if: steps.apk.outputs.apk == 'true'
+        timeout-minutes: 18
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download --pattern '*android.apk' --dir "$RUNNER_TEMP/previous"
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image="system-images;android-35;google_apis;x86_64"
+          "$sdk/sdkmanager" emulator "$image"
+          echo no | "$sdk/avdmanager" create avd -n bereket_qa -k "$image" --force
+          sudo chmod 666 /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -avd bereket_qa -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator_pid=$!
+          trap 'kill "$emulator_pid" || true' EXIT
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          timeout 300 adb wait-for-device
+          timeout 300 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+          adb shell cmd connectivity airplane-mode enable
+          adb shell svc wifi disable
+          adb install "$RUNNER_TEMP"/previous/*.apk
+          pkg=com.bereket.alacakverecek
+          launch() {
+            adb shell am start -W -n "$pkg/.MainActivity" | tee "$RUNNER_TEMP/activity.txt"
+            grep -q 'Status: ok' "$RUNNER_TEMP/activity.txt"
+            sleep 3
+            adb shell pidof "$pkg"
+          }
+          launch
+          adb install -r release/*.apk
+          launch
+          version="$(python3 -c "import sys;sys.path.insert(0,'masaustu');import surum;print(surum.APP_VERSION)")"
+          adb shell dumpsys package "$pkg" >"$RUNNER_TEMP/pkg.txt"
+          grep -F "versionName=$version" "$RUNNER_TEMP/pkg.txt"
       - name: Anahtar yok → Android atlandı
         if: env.HAS_KEY != 'true'
         run: echo "::warning::ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASS secret'ları yok — APK derlenmedi, android kanalı bu sürümde yok."

@@ -3,9 +3,6 @@ import i18n
 
 i18n.T.update({
     "Kendi Firebase projem üzerinden çevrimiçi eşitlemeye izin ver": ("Allow online sync through my Firebase project", "السماح بالمزامنة عبر الإنترنت من خلال مشروع Firebase الخاص بي"),
-    "Yeni sürüm": ("New version", "إصدار جديد"),
-    "Şimdi güncelle": ("Update now", "تحديث الآن"),
-    "Daha sonra": ("Later", "لاحقاً"),
     # kilit / PIN
     "Devam etmek için PIN kodunuzu girin.": ("Enter your PIN to continue.", "أدخل رمز PIN للمتابعة."),
     "Kilidi aç": ("Unlock", "فتح القفل"),

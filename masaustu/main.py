@@ -2508,27 +2508,6 @@ def build_app(app, db, first_start=True):
 
         shell.tb.upd_btn.clicked.disconnect(shell.tb._upd_click)
         shell.tb.upd_btn.clicked.connect(guncelle)
-        shown_versions = set()
-
-        def show_update(state):
-            version = (state.get("plan") or {}).get("version")
-            if state.get("status") not in ("available", "queued") or not version or version in shown_versions:
-                return
-            if not win.isVisible():
-                QTimer.singleShot(250, lambda: show_update(app.fc.updates.state))
-                return
-            shown_versions.add(version)
-            box = QMessageBox(win)
-            box.setWindowTitle(_("Yeni sürüm"))
-            box.setText(_("Yeni sürüm") + " " + version)
-            install = box.addButton(_("Şimdi güncelle"), QMessageBox.AcceptRole)
-            later = box.addButton(_("Daha sonra"), QMessageBox.RejectRole)
-            box.setDefaultButton(later)
-            box.finished.connect(lambda _: guncelle() if box.clickedButton() is install else None)
-            box.open()
-
-        app.fc.updates.state_changed.connect(show_update)
-        QTimer.singleShot(0, lambda: show_update(app.fc.updates.state))
 
     def build_defter(first=False):
         old = shell.defter
