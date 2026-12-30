@@ -188,7 +188,9 @@ jobs:
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
           image="system-images;android-35;google_apis;x86_64"
           "$sdk/sdkmanager" emulator "$image"
-          echo no | "$sdk/avdmanager" create avd -n bereket_qa -k "$image" --force
+          export ANDROID_USER_HOME="$RUNNER_TEMP/bereket-android" ANDROID_AVD_HOME="$RUNNER_TEMP/bereket-android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$sdk/avdmanager" create avd -n bereket_qa -k "$image" -p "$ANDROID_AVD_HOME/bereket_qa.avd" --force
           sudo chmod 666 /dev/kvm
           avd="${ANDROID_AVD_HOME:-$HOME/.android/avd}/bereket_qa.avd"
           sed -i '/^disk.dataPartition.size=/d' "$avd/config.ini"
