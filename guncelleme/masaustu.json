@@ -1,9 +1,9 @@
 {
- "surum": "1.22.2",
- "kod": "1_22_2",
- "dosya": "masaustu-1_22_2.zip",
- "sha256": "0280512815a4efce7836d23e46576cf9d8f6988d225c7581e3f78806292d9c70",
+ "surum": "1.22.7",
+ "kod": "1_22_7",
+ "dosya": "masaustu-1_22_7.zip",
+ "sha256": "4934b74064e9db4db3cac82fd9f0226a2755da66b793f53573e0473fdfdf8eb1",
  "boyut": 211035,
- "notlar": "Bereket Defter 1.22.2 yeni kurulum programıyla geliyor. Güncellemeden sonra açılan pencerede \"İndir ve kur\"a basın; kayıtlarınız olduğu gibi kalır.\n\nWindows ve Android: Sağ üstteki Güncelle düğmesi, yeni sürümü denetler ve varsa aynı tıklamayla kurulumu başlatır. Android, kurulum için sistem onayı ister.",
- "tarih": "2026-12-11 19:35"
+ "notlar": "Bereket Defter 1.22.7 yeni kurulum programıyla geliyor. Güncellemeden sonra açılan pencerede \"İndir ve kur\"a basın; kayıtlarınız olduğu gibi kalır.\n\nFirebase eşitlemesi için cihazda izin seçeneği eklendi. Eşlenmiş cihazdaki eski kayıtlar daha yeni değişiklikleri korur.",
+ "tarih": "2026-12-30 15:51"
 }

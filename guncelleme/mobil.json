@@ -1,14 +1,14 @@
 {
- "surum": "1.22.2",
- "kod": "1_22_2",
+ "surum": "1.22.7",
+ "kod": "1_22_7",
  "dosya": "mobil-1_20.zip",
  "sha256": "0eaf1da01b0e8e2e5d75188235890c1b8afef42d5fb266f5212ddc7d7c3575d7",
  "boyut": 216284,
- "notlar": "Bereket Defter 1.22.2: uygulamanın yeni sürümü (APK). Kayıtlarınız olduğu gibi kalır.\n\nWindows ve Android: Sağ üstteki Güncelle düğmesi, yeni sürümü denetler ve varsa aynı tıklamayla kurulumu başlatır. Android, kurulum için sistem onayı ister.",
- "tarih": "2026-12-11 19:35",
- "minNative": 24,
- "apkKod": "24",
- "apkDosya": "BereketDefter-24.apk",
- "apkBoyut": 1024681,
- "apkSha256": "d55f7e62f7ae5021c73ce1a683fbaf4be2b5892f337ef612254cb21c6ac5848d"
+ "notlar": "Bereket Defter 1.22.7: uygulamanın yeni sürümü (APK). Kayıtlarınız olduğu gibi kalır.\n\nFirebase eşitlemesi için cihazda izin seçeneği eklendi. Eşlenmiş cihazdaki eski kayıtlar daha yeni değişiklikleri korur.",
+ "tarih": "2026-12-30 15:51",
+ "minNative": 28,
+ "apkKod": "28",
+ "apkDosya": "BereketDefter-28.apk",
+ "apkBoyut": 1028779,
+ "apkSha256": "1bb26e784a1ea67fb4d83ca9305cc1f0b4c9a8be72c827e85fdf0d4f112bbf18"
 }
