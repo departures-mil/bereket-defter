@@ -302,5 +302,18 @@
     return entry;
   }
 
+  const shownVersions = new Set();
+  function showUpdate(state) {
+    const version = state.plan && state.plan.version;
+    if (!version || shownVersions.has(version) || !["available", "queued"].includes(state.status)) return;
+    if (!document.querySelector(".topbar")) {
+      setTimeout(() => showUpdate(FC.updater.state()), 250);
+      return;
+    }
+    shownVersions.add(version);
+    Dlg.confirm(t("Yeni sürüm") + " " + version, t("Yeni sürüm"),
+      { yes: t("Şimdi güncelle"), no: t("Daha sonra") }).then(install => { if (install) guncelle(); });
+  }
+  FC.updater.subscribe(showUpdate);
   window.Kabuk = { ustCubuk: ustCubuk, esitleDurum: esitleDurum, ayarlar: ayarlar, guncelle: guncelle };
 })();

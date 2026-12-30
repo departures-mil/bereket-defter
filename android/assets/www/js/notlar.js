@@ -1,5 +1,15 @@
 /* OTOMATİK: araclar/surum_yaz.py ← masaustu/notlar.py ("neler yeni" penceresi). Elle düzenlemeyin. */
 window.BEREKET_NOTES = {
+ "1.22.7": {
+  "tr": "Firebase eşitlemesi için cihazda izin seçeneği ve yeni sürüm bildirimi eklendi. Eşlenmiş cihazdaki eski kayıtlar daha yeni değişiklikleri korur.",
+  "en": "Adds a device preference for Firebase sync and an update prompt. Older peer records preserve newer changes.",
+  "ar": "أضيف خيار للسماح بمزامنة Firebase وإشعار بالتحديث. تبقى التعديلات الأحدث محفوظة عند وصول سجلات أقدم."
+ },
+ "1.22.5": {
+  "tr": "Yedekte eksik belge varsa geri yükleme sırasında ayrıntılarını görün. Kişisel sunucu rehberi ve eşlenmiş cihazlar arasında canlı eşitleme eklendi.",
+  "en": "See missing documents when restoring a backup. Includes a personal server guide and live sync for paired devices.",
+  "ar": "راجع المستندات المفقودة عند استعادة النسخة الاحتياطية. يتضمن دليل الخادم الشخصي والمزامنة بين الأجهزة المقترنة."
+ },
  "1.22.4": {
   "tr": "Kişisel sunucu rehberi ve eşleşmiş cihazlarda canlı kayıt eşitleme.",
   "en": "Personal server guide and live record sync.",

@@ -119,7 +119,7 @@ let personalPeer = "", personalRevision = "", personalWrites = 0, acknowledgedWr
 async function personalWatch() {
   let delay = 450;
   try {
-    if (document.hidden || Lan.busy || localStorage.getItem("personal-live") === "off") return;
+    if (document.hidden || Lan.busy || Sync.running || localStorage.getItem("personal-live") === "off") return;
     const cfg = Lan.cfg();
       if (!cfg.host || !Lan.supported()) return;
       const peer = Lan.base(cfg.host);
@@ -133,7 +133,11 @@ async function personalWatch() {
       if (result) { personalPeer = peer; personalRevision = event.version; acknowledgedWrites = writes; }
       else delay = 4000;
     }
-  } catch { delay = 4000; }
+  } catch {
+    if (personalPeer && Sync.cfg().cloudEnabled === true && Sync.signedIn()) Sync.runSoon(0);
+    personalPeer = "";
+    delay = 4000;
+  }
   finally { setTimeout(personalWatch, delay); }
 }
 setTimeout(personalWatch, 2500);

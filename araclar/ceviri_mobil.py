@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(KOK, "masaustu"))
 import i18n  # noqa: E402
 import ekler_ceviri  # noqa: E402,F401
 
-DOSYALAR = ["mobil/js/ekler.js", "mobil/js/ui.js", "mobil/js/forms.js"]
+DOSYALAR = ["mobil/js/ekler.js", "mobil/js/ui.js", "mobil/js/forms.js", "mobil/js/kabuk.js"]
 DIZI = re.compile(r'\[\s*(?:-?\d+|"[^"]*")\s*,\s*"((?:[^"\\]|\\.)+)"\s*\]')   # [k, "Türkçe"] seçenek dizileri (ekler.js)
 
 

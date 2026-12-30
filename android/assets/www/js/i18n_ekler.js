@@ -565,8 +565,24 @@ window.I18N_MOBILE = Object.assign(window.I18N_MOBILE || {}, {
 "This person's {} records and their documents are also moved to the archive; you can restore them from Settings → Archive.",
 "تُنقل أيضاً سجلات هذا الشخص ({}) ومستنداتها إلى الأرشيف؛ ويمكنك استعادتها من الإعدادات ← الأرشيف."
 ],
+"Kendi Firebase projem üzerinden çevrimiçi eşitlemeye izin ver": [
+"Allow online sync through my Firebase project",
+"السماح بالمزامنة عبر الإنترنت من خلال مشروع Firebase الخاص بي"
+],
 "Kilitle": [
 "Lock",
 "قفل"
+],
+"Yeni sürüm": [
+"New version",
+"إصدار جديد"
+],
+"Şimdi güncelle": [
+"Update now",
+"تحديث الآن"
+],
+"Daha sonra": [
+"Later",
+"لاحقاً"
 ]
 });

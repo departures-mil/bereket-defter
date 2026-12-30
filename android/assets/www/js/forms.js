@@ -449,6 +449,12 @@ const Forms = {
   /* ================================================================ eşitleme */
   sync() {
     const c = Sync.cfg();
+    const cloud = h("input", {type: "checkbox"});
+    cloud.checked = c.cloudEnabled === true;
+    cloud.onchange = () => {
+      Sync.setCfg({cloudEnabled: cloud.checked});
+      if (cloud.checked && Sync.signedIn()) Sync.runSoon(0);
+    };
     const apiKey = inp({ value: c.apiKey || "", dir: "ltr", autocomplete: "off", spellcheck: "false", placeholder: "AIza…" });
     const projectId = inp({ value: c.projectId || "", dir: "ltr", autocomplete: "off", spellcheck: "false", placeholder: "bereket-defter" });
     const emulator = inp({ value: c.emulator || "", dir: "ltr", autocomplete: "off", placeholder: "127.0.0.1" });
@@ -539,7 +545,7 @@ const Forms = {
     lanBox.append(personalHelp, field("Canlı eşitleme",live));
     lanPaint();
     const entry = Sheets.open({ title: t("☁ Eşitleme"), cls: "form",
-      body: h("div", { class: "form-grid" }, status, who,
+      body: h("div", { class: "form-grid" }, status, who, field(t("Kendi Firebase projem üzerinden çevrimiçi eşitlemeye izin ver"), cloud),
         h("div", { class: "row-btns" }, nowBtn, outBtn),
         field(t("Firebase API key"), apiKey), field(t("Project ID"), projectId), field(t("E-posta"), email), field(t("Şifre"), password),
         advBtn, adv,

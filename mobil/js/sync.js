@@ -7,6 +7,7 @@ class SyncError extends Error {
 
 const DATE_FIELDS = new Set(["ts", "due", "created_at", "updated_at", "added_at", "at"]);
 const AUTH_ERRORS = {
+  CLOUD_DISABLED: "Kendi Firebase projem üzerinden çevrimiçi eşitlemeye izin ver",
   EMAIL_EXISTS: "Bu e-posta ile zaten bir hesap var. 'Giriş yap' düğmesini kullanın.",
   EMAIL_NOT_FOUND: "Bu e-posta ile hesap bulunamadı. Önce 'Hesap oluştur' düğmesine basın.",
   INVALID_PASSWORD: "E-posta veya şifre yanlış.",
@@ -70,6 +71,7 @@ const Sync = {
 
   /* ---------------- HTTP */
   async _fetch(url, opts) {
+    if (this.cfg().cloudEnabled !== true) throw new SyncError("CLOUD_DISABLED");
     let res;
     try { res = await fetch(url, opts); } catch (e) { throw new SyncError("NETWORK"); }
     let body = null;
@@ -199,7 +201,7 @@ const Sync = {
     this.timer = setTimeout(() => this.run(), ms == null ? 3000 : ms);
   },
   async run() {
-    if (!this.signedIn()) return false;
+    if (this.cfg().cloudEnabled !== true || !this.signedIn()) return false;
     if (this.running) { this.again = true; return false; }
     this.running = true;
     this.emit();
@@ -294,7 +296,7 @@ const Sync = {
   /** birleştirme kuralı §4; true = görünür bir şey değişti */
   apply(col, r, toSave) {
     const loc = Store.data[col].get(r.id);
-    if (loc && loc.dirty && loc.m > r.m) return false;
+    if (loc && loc.m > r.m) return false;
     if (loc && !loc.dirty && loc.m === r.m && !!loc.del === !!r.del) return false;   // kendi yazdığımız / değişmemiş
     if (r.del) {
       const was = loc && !loc.del;

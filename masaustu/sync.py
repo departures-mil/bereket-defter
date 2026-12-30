@@ -210,7 +210,7 @@ class SyncEngine:
 
     # --- ayarlar
     DEFAULT = {"apiKey": "", "projectId": "", "emulator": "", "email": "", "uid": "", "refreshToken": "",
-               "binding": "", "cursors": {}, "lastSync": "", "lanCode": ""}
+               "binding": "", "cursors": {}, "lastSync": "", "lanCode": "", "cloudEnabled": False}
 
     def _load(self):
         cfg = dict(self.DEFAULT)
@@ -236,6 +236,13 @@ class SyncEngine:
             except OSError as e:
                 self._log("esitleme.json yazılamadı: %s" % e)
 
+    def allow_cloud(self, enabled):
+        with self._lock:
+            self.cfg["cloudEnabled"] = bool(enabled)
+            self._save()
+        if enabled and self.signed_in():
+            self.request("sync")
+
     def signed_in(self):
         c = self.cfg
         return bool(c.get("refreshToken") and c.get("uid") and c.get("apiKey") and c.get("projectId"))
@@ -256,7 +263,7 @@ class SyncEngine:
         """op: 'sync' | 'signin' | 'signup' | 'signout'."""
         if op == "sync":
             with self._lock:
-                if self._sync_queued:
+                if self.cfg.get("cloudEnabled") is not True or self._sync_queued:
                     return
                 self._sync_queued = True
         self._q.put((op, kw))
@@ -271,6 +278,8 @@ class SyncEngine:
         while True:
             op, kw = self._q.get()
             if op is None:
+                if self._db is not None:
+                    self._db.con.close()
                 break
             if op == "sync":
                 with self._lock:
@@ -344,6 +353,8 @@ class SyncEngine:
 
     # --- HTTP
     def _http(self, method, url, body=None, headers=None, form=False, timeout=60):
+        if self.cfg.get("cloudEnabled") is not True:
+            raise SyncError("CLOUD_DISABLED")
         hdrs = dict(headers or {})
         data = None
         if body is not None:
@@ -715,17 +726,18 @@ class SyncEngine:
         rm = d.int("m")
         local = con.execute(f"SELECT id, m, dirty FROM {table} WHERE uid=?", (did,)).fetchone()
         tomb = con.execute("SELECT m, dirty FROM tombstones WHERE col=? AND uid=?", (col, did)).fetchone()
-        if local and local["dirty"] and (local["m"] or 0) > rm:
+        if local and (local["m"] or 0) > rm:
             return "kept"
-        if not local and tomb and tomb["dirty"] and tomb["m"] > rm:
+        if not local and tomb and tomb["m"] > rm:
             return "kept"
         if d.b("del"):
-            if tomb and tomb["dirty"]:
-                con.execute("UPDATE tombstones SET dirty=0 WHERE col=? AND uid=?", (col, did))
             if local:
                 self._delete_local(con, table, local["id"])
-                return "changed"
-            return "same"
+                if con.execute(f"SELECT 1 FROM {table} WHERE id=?", (local["id"],)).fetchone():
+                    return "bad"
+            con.execute("INSERT INTO tombstones(col,uid,m,dirty) VALUES(?,?,?,0) "
+                        "ON CONFLICT(col,uid) DO UPDATE SET m=excluded.m,dirty=0", (col, did, rm))
+            return "changed" if local or not tomb or tomb["m"] != rm else "same"
         if local and not local["dirty"] and (local["m"] or 0) == rm:
             return "same"
         if local and local["dirty"]:
