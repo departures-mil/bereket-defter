@@ -65,7 +65,10 @@ def complete(messages, visual=False):
         headers = {"Content-Type":"application/json"}
         if key:
             headers["Authorization"] = "Bearer " + key
-        req = urllib.request.Request(base + "/chat/completions", json.dumps({"model":name,"messages":messages}).encode(), headers)
+        body = {"model": name, "messages": messages}
+        if base == LOCAL and name == "qwen3.5-9b":
+            body["chat_template_kwargs"] = {"enable_thinking": False}
+        req = urllib.request.Request(base + "/chat/completions", json.dumps(body).encode(), headers)
         with opener.open(req, timeout=35) as response:
             return json.load(response)["choices"][0]["message"]["content"]
     if storage.get("vscode.model") in (*MODELS, "auto") and model in MODELS and (not visual or model.startswith("Qwen")) and not storage.get("update.localOnly", False):

@@ -79,7 +79,8 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
     assert.strictEqual(await card.inputValue(), 'auto');
     const input = card.locator('..').locator('input[type=password]');
     await input.fill('synthetic-test-only'); await input.blur();
-    await phone.evaluate(() => FC.agent.analyze(true));
+    const defaultNotes = await phone.evaluate(() => FC.agent.analyze(true));
+    assert.ok(JSON.stringify(defaultNotes).includes('Synthetic suggestion'));
     await card.selectOption('Qwen-4-35B-A3B-Abliterated');
     const result = await phone.evaluate(async () => {
       const notes = await FC.agent.analyze(true);
@@ -90,7 +91,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
       return {notes, calls, saved: JSON.stringify(localStorage).includes('synthetic-test-only')};
     });
     assert.strictEqual(result.calls.length, 3);
-    assert.ok(JSON.stringify(result.notes).includes('Synthetic suggestion'));
+    assert.ok(Array.isArray(result.notes));
     assert.strictEqual(result.saved, false);
     assert.strictEqual(result.calls[0].model, 'DeepSeek-V4.1-Flash-1214-UNCENSORED');
     assert.strictEqual(result.calls[1].model, 'Qwen-4-35B-A3B-Abliterated');
