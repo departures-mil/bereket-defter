@@ -1,5 +1,10 @@
 /* OTOMATİK: araclar/surum_yaz.py ← masaustu/notlar.py ("neler yeni" penceresi). Elle düzenlemeyin. */
 window.BEREKET_NOTES = {
+ "1.22.9": {
+  "tr": "Windows ayarlarında mevcut yapay zekâ işlevleri için VS Code modeli ve hesap seçimi eklendi. Anahtarları Windows korur.",
+  "en": "Choose a VS Code model and account for existing Windows AI features in Settings. Windows protects saved credentials.",
+  "ar": "اختر نموذج VS Code والحساب لميزات الذكاء الاصطناعي الحالية في إعدادات ويندوز. يحمي ويندوز المفاتيح المحفوظة."
+ },
  "1.22.8": {
   "tr": "Telefon asistanında VS Code modeli seçebilir veya cihazda analiz kullanabilirsiniz. Çevrimiçi analiz yalnız bu uygulamanın kullanım sayılarını işler.",
   "en": "Select a VS Code model or on-device analysis in the phone assistant. Online analysis uses only this app’s usage counts.",

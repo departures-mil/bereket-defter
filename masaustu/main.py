@@ -2532,6 +2532,8 @@ def build_app(app, db, first_start=True):
     shell.page("ayarlar", "bd.nav.settings", "settings", setbox, sub="bd.set.sub")
     shell.grid = None
 
+    import windows_model
+
     def sync_card():
         c = W.Card("bereket-sync", t("bd.sync"), "sync", t("bd.sync.desc"))
         c.add(W.hbox(W.button(t("bd.sync.open"), "btn small primary", icon="sync", slot=lambda: shell.defter and shell.defter.open_sync()),
@@ -2600,7 +2602,7 @@ def build_app(app, db, first_start=True):
 
     def rebuild_settings():
         old = shell.grid
-        shell.grid = fcsettings.build(cards=[sync_card(), ekler.guvenlik_karti(shell, db, W, rebuild_settings), archive_card(),
+        shell.grid = fcsettings.build(cards=[windows_model.card(), sync_card(), ekler.guvenlik_karti(shell, db, W, rebuild_settings), archive_card(),
                                              backup_card(), ekler.kisayol_karti(W), agent_card()],
                                       usage={"firebase": True, "ai": False,
                                              "project": lambda: db.sync_engine.cfg.get("projectId") if getattr(db, "sync_engine", None) else ""},
@@ -2678,7 +2680,8 @@ def main():
     global AJAN
     if fc_agent is not None:
         try:
-            AJAN = fc_agent.Agent(APP_ID, APP_VERSION, lang=lambda: fccore.i18n.lang(), sync=True)
+            import windows_model
+            AJAN = fc_agent.Agent(APP_ID, APP_VERSION, lang=lambda: fccore.i18n.lang(), ai=windows_model.config, sync=True)
         except Exception:
             AJAN = None
     win, shell = build_app(app, db, first_start=True)
