@@ -184,7 +184,8 @@
   function modelAccount() { return FC.storage.get('model.account', 'default'); }
   var modelIds = ['DeepSeek-V4.1-Flash-1214-UNCENSORED', 'Qwen-4-35B-A3B-Abliterated', 'Qwen-3.6-35B-A3B-Abliterated'];
   function modelConfig() {
-    var model = FC.storage.get('model.selection', modelIds[0]);
+    var saved = FC.storage.get('model.selection', 'auto');
+    var model = saved === 'auto' ? modelIds[0] : saved;
     if (!FC.storage.get('model.selection', null) || !AB || !AB.modelKeyHas || !AB.modelKeyHas(modelAccount()) || modelIds.indexOf(model) < 0 || FC.storage.get('update.localOnly', false)) return null;
     return {provider: 'vscode', model: model, key: 'native'};
   }
@@ -224,9 +225,10 @@
     account.onchange = function () { FC.storage.set('model.account', account.value.trim() || 'default'); key.value = ''; };
     var select = document.createElement('select');
     var nativeLabel = {tr:'Cihazda analiz', en:'On-device analysis', ar:'التحليل على الجهاز'}[lang] || 'On-device analysis';
+    select.add(new Option(({tr:'Otomatik', en:'Automatic', ar:'تلقائي'})[lang] + ' · ' + modelIds[0], 'auto'));
     select.add(new Option(nativeLabel, ''));
     modelIds.forEach(function (model) { select.add(new Option(model, model)); });
-    select.value = FC.storage.get('model.selection', modelIds[0]);
+    select.value = FC.storage.get('model.selection', 'auto');
     var key = ui.el('input', {type:'password', autocomplete:'off', placeholder:'API key', dir:'ltr'});
     key.disabled = !select.value;
     select.onchange = function () {

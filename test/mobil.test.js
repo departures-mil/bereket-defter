@@ -76,9 +76,11 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
     });
     await phone.evaluate(async () => { await FC.agent.analyze(true); Forms.settings(); });
     const card = phone.locator('.sheet .settings-grid').locator('select').filter({has: phone.locator('option[value="Qwen-4-35B-A3B-Abliterated"]')});
-    await card.selectOption('Qwen-4-35B-A3B-Abliterated');
+    assert.strictEqual(await card.inputValue(), 'auto');
     const input = card.locator('..').locator('input[type=password]');
     await input.fill('synthetic-test-only'); await input.blur();
+    await phone.evaluate(() => FC.agent.analyze(true));
+    await card.selectOption('Qwen-4-35B-A3B-Abliterated');
     const result = await phone.evaluate(async () => {
       const notes = await FC.agent.analyze(true);
       window.failModel = true;
@@ -87,10 +89,11 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
       await FC.agent.analyze(true);
       return {notes, calls, saved: JSON.stringify(localStorage).includes('synthetic-test-only')};
     });
-    assert.strictEqual(result.calls.length, 2);
+    assert.strictEqual(result.calls.length, 3);
     assert.ok(JSON.stringify(result.notes).includes('Synthetic suggestion'));
     assert.strictEqual(result.saved, false);
-    assert.strictEqual(result.calls[0].model, 'Qwen-4-35B-A3B-Abliterated');
+    assert.strictEqual(result.calls[0].model, 'DeepSeek-V4.1-Flash-1214-UNCENSORED');
+    assert.strictEqual(result.calls[1].model, 'Qwen-4-35B-A3B-Abliterated');
     await phone.close();
   });
   await t('kendi silme → arşiv → geri al (aynı kimlik)', async () => {

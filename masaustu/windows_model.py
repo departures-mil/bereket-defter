@@ -46,7 +46,8 @@ def credential(provider, account, value=""):
 
 
 def config():
-    model = storage.get("vscode.model", MODELS[0])
+    saved = storage.get("vscode.model", "auto")
+    model = MODELS[0] if saved == "auto" else saved
     if model not in (*MODELS, "vscode-local"):
         return None
     return {"provider":"vscode", "model":model}
@@ -67,7 +68,7 @@ def complete(messages, visual=False):
         req = urllib.request.Request(base + "/chat/completions", json.dumps({"model":name,"messages":messages}).encode(), headers)
         with opener.open(req, timeout=35) as response:
             return json.load(response)["choices"][0]["message"]["content"]
-    if storage.get("vscode.model") in MODELS and model in MODELS and (not visual or model.startswith("Qwen")) and not storage.get("update.localOnly", False):
+    if storage.get("vscode.model") in (*MODELS, "auto") and model in MODELS and (not visual or model.startswith("Qwen")) and not storage.get("update.localOnly", False):
         try:
             key = credential("api.blackrock.build", storage.get("vscode.account","default"))
             if key:
@@ -92,17 +93,18 @@ def card():
     c = W.Card("vscode-model","VS Code · DeepSeek / Qwen","sparkles",
                "Çevrimiçi model seçimi bu işlev için veri gönderimine izin verir. DeepSeek ve Qwen 4 için WireGuard tünelini açın.")
     select = QComboBox()
+    select.addItem("Otomatik · " + MODELS[0], "auto")
     select.addItem("Cihaz araçları","")
     select.addItem("VS Code · 127.0.0.1:18234","vscode-local")
     for model in MODELS:
         select.addItem(model,model)
-    select.setCurrentIndex(max(0, select.findData(storage.get("vscode.model",MODELS[0]))))
+    select.setCurrentIndex(max(0, select.findData(storage.get("vscode.model","auto"))))
     account = QLineEdit(storage.get("vscode.account","default"))
     key = QLineEdit()
     key.setEchoMode(QLineEdit.Password)
     def changed(*_):
         key.clear()
-        key.setEnabled(select.currentData() in MODELS)
+        key.setEnabled(select.currentData() in (*MODELS, "auto"))
     changed()
     select.currentIndexChanged.connect(changed)
     account.textChanged.connect(lambda _: key.clear())
@@ -110,7 +112,7 @@ def card():
     def save():
         user = account.text().strip() or "default"
         try:
-            if key.text().strip() and select.currentData() in MODELS:
+            if key.text().strip() and select.currentData() in (*MODELS, "auto"):
                 credential("api.blackrock.build",user,key.text())
             storage.set("vscode.account",user)
             storage.set("vscode.model",select.currentData())
