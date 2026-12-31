@@ -46,7 +46,7 @@ def credential(provider, account, value=""):
 
 
 def config():
-    model = storage.get("vscode.model", "")
+    model = storage.get("vscode.model", MODELS[0])
     if model not in (*MODELS, "vscode-local"):
         return None
     return {"provider":"vscode", "model":model}
@@ -67,7 +67,7 @@ def complete(messages, visual=False):
         req = urllib.request.Request(base + "/chat/completions", json.dumps({"model":name,"messages":messages}).encode(), headers)
         with opener.open(req, timeout=35) as response:
             return json.load(response)["choices"][0]["message"]["content"]
-    if model in MODELS and (not visual or model.startswith("Qwen")) and not storage.get("update.localOnly", False):
+    if storage.get("vscode.model") in MODELS and model in MODELS and (not visual or model.startswith("Qwen")) and not storage.get("update.localOnly", False):
         try:
             key = credential("api.blackrock.build", storage.get("vscode.account","default"))
             if key:
@@ -76,6 +76,8 @@ def complete(messages, visual=False):
             pass
     with opener.open(LOCAL + "/models",timeout=3) as response:
         models = [entry["id"] for entry in json.load(response)["data"]]
+    if not visual and "qwen3.5-9b" in models:
+        return post(LOCAL, "qwen3.5-9b")
     for name in models:
         if "embed" in name.lower() or "rerank" in name.lower():
             continue
@@ -94,7 +96,7 @@ def card():
     select.addItem("VS Code · 127.0.0.1:18234","vscode-local")
     for model in MODELS:
         select.addItem(model,model)
-    select.setCurrentIndex(max(0, select.findData(storage.get("vscode.model",""))))
+    select.setCurrentIndex(max(0, select.findData(storage.get("vscode.model",MODELS[0]))))
     account = QLineEdit(storage.get("vscode.account","default"))
     key = QLineEdit()
     key.setEchoMode(QLineEdit.Password)

@@ -1,6 +1,7 @@
 """Sürüm notları ("neler yeni" penceresi + GitHub sürüm notları). En yeni sürüm EN ÜSTTE.
 araclar/surum_yaz.py ilk kaydı release-notes.json'a yazar (CI latest.json notları)."""
 NOTES = {
+    "1.22.10": {'tr': 'Mevcut yapay zekâ işlevlerinde metin ve görsel için uygun varsayılan model seçilir. Açık cihaz tercihleri korunur.', 'en': 'Existing AI features select the default model for text or images and retain explicit device preferences.', 'ar': 'تختار ميزات الذكاء الاصطناعي الحالية النموذج الافتراضي للنصوص أو الصور وتحفظ تفضيلات الجهاز الصريحة.'},
     "1.22.9": {'tr': 'Windows ayarlarında mevcut yapay zekâ işlevleri için VS Code modeli ve hesap seçimi eklendi. Anahtarları Windows korur.', 'en': 'Choose a VS Code model and account for existing Windows AI features in Settings. Windows protects saved credentials.', 'ar': 'اختر نموذج VS Code والحساب لميزات الذكاء الاصطناعي الحالية في إعدادات ويندوز. يحمي ويندوز المفاتيح المحفوظة.'},
     "1.22.8": {
         "tr": "Telefon asistanında VS Code modeli seçebilir veya cihazda analiz kullanabilirsiniz. Çevrimiçi analiz yalnız bu uygulamanın kullanım sayılarını işler.",

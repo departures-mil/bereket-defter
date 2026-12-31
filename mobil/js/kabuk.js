@@ -184,8 +184,8 @@
   function modelAccount() { return FC.storage.get('model.account', 'default'); }
   var modelIds = ['DeepSeek-V4.1-Flash-1214-UNCENSORED', 'Qwen-4-35B-A3B-Abliterated', 'Qwen-3.6-35B-A3B-Abliterated'];
   function modelConfig() {
-    var model = FC.storage.get('model.selection', '');
-    if (!AB || !AB.modelKeyHas || !AB.modelKeyHas(modelAccount()) || modelIds.indexOf(model) < 0 || FC.storage.get('update.localOnly', false)) return null;
+    var model = FC.storage.get('model.selection', modelIds[0]);
+    if (!FC.storage.get('model.selection', null) || !AB || !AB.modelKeyHas || !AB.modelKeyHas(modelAccount()) || modelIds.indexOf(model) < 0 || FC.storage.get('update.localOnly', false)) return null;
     return {provider: 'vscode', model: model, key: 'native'};
   }
   var pendingModels = new Map();
@@ -226,7 +226,7 @@
     var nativeLabel = {tr:'Cihazda analiz', en:'On-device analysis', ar:'التحليل على الجهاز'}[lang] || 'On-device analysis';
     select.add(new Option(nativeLabel, ''));
     modelIds.forEach(function (model) { select.add(new Option(model, model)); });
-    select.value = FC.storage.get('model.selection', '');
+    select.value = FC.storage.get('model.selection', modelIds[0]);
     var key = ui.el('input', {type:'password', autocomplete:'off', placeholder:'API key', dir:'ltr'});
     key.disabled = !select.value;
     select.onchange = function () {
@@ -234,7 +234,7 @@
       key.disabled = !select.value;
       key.value = '';
     };
-    key.onchange = function () { if (key.value.trim() && AB && AB.modelKeySave && AB.modelKeySave(modelAccount(), key.value.trim())) key.value = ''; };
+    key.onchange = function () { if (key.value.trim() && AB && AB.modelKeySave && AB.modelKeySave(modelAccount(), key.value.trim())) { FC.storage.set('model.selection', select.value); key.value = ''; } };
     card.appendChild(select); card.appendChild(account); card.appendChild(key);
     return card;
   }
