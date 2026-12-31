@@ -67,7 +67,8 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
     const phone = await sayfa(() => {
       localStorage.setItem('fc.onboarding.done', 'true');
       window.calls = [];
-      window.AndroidBridge = { modelRequest(id, key, body) {
+      const keys = new Map();
+      window.AndroidBridge = { modelKeyHas: a => keys.has(a), modelKeySave: (a,k) => !!keys.set(a,k), modelRequest(id, account, body) {
         calls.push(JSON.parse(body));
         const text = window.failModel ? '' : JSON.stringify({choices:[{message:{content:'["Synthetic suggestion"]'}}]});
         setTimeout(() => window.bereketModelResult(id, text), 1);

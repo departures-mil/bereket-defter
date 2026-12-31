@@ -10,11 +10,13 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 public final class ModelRequest {
-    public static void send(final WebView view, final String id, final String key, final String body) {
+    public static void send(final WebView view, final String id, final String account, final String body) {
         new Thread(() -> {
             HttpsURLConnection connection = null;
             String result = "";
             try {
+                String key = ModelCredentials.read(view.getContext(), account);
+                if (key.isEmpty()) throw new java.io.IOException();
                 connection = (HttpsURLConnection) new URL("https://api.blackrock.build/v1/chat/completions").openConnection();
                 connection.setInstanceFollowRedirects(false);
                 connection.setConnectTimeout(8000);

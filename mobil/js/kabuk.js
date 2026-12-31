@@ -181,13 +181,12 @@
     if (FC.storage.get('onboarding.done', null) == null) FC.storage.set('onboarding.done', true);
     if (FC.storage.get('whatsnew.seen', null) == null) FC.storage.set('whatsnew.seen', '1.20.0');
   }
-  // Session-only credential. Never place it in app settings, exports or sync data.
-  var modelKey = '';
+  function modelAccount() { return FC.storage.get('model.account', 'default'); }
   var modelIds = ['DeepSeek-V4.1-Flash-1214-UNCENSORED', 'Qwen-4-35B-A3B-Abliterated', 'Qwen-3.6-35B-A3B-Abliterated'];
   function modelConfig() {
     var model = FC.storage.get('model.selection', '');
-    if (!modelKey || modelIds.indexOf(model) < 0 || FC.storage.get('update.localOnly', false)) return null;
-    return {provider: 'vscode', model: model, key: modelKey};
+    if (!AB || !AB.modelKeyHas || !AB.modelKeyHas(modelAccount()) || modelIds.indexOf(model) < 0 || FC.storage.get('update.localOnly', false)) return null;
+    return {provider: 'vscode', model: model, key: 'native'};
   }
   var pendingModels = new Map();
   var nextModelId = 0;
@@ -211,7 +210,7 @@
         if (!text) { reject(new Error('OFFLINE')); return; }
         resolve({ok:true, json:function () { return JSON.parse(text); }});
       });
-      try { AB.modelRequest(id, a.key, JSON.stringify(body)); }
+      try { AB.modelRequest(id, modelAccount(), JSON.stringify(body)); }
       catch (err) { window.bereketModelResult(id, ''); }
     });
   }
@@ -219,7 +218,10 @@
     var lang = FC.i18n.lang();
     var label = lang === 'ar' ? 'إرسال إحصاءات استخدام هذا التطبيق فقط إلى api.blackrock.build' :
       lang === 'en' ? 'Send only this app’s usage counts to api.blackrock.build' : 'Yalnız bu uygulamanın kullanım sayılarını api.blackrock.build hizmetine gönder';
-    var card = ui.card({title: 'VS Code', desc: label});
+    var tunnel = {tr:'DeepSeek ve Qwen 4 için WireGuard tünelini açın.', en:'Enable the WireGuard tunnel for DeepSeek and Qwen 4.', ar:'فعّل نفق WireGuard لخدمتي DeepSeek وQwen 4.'};
+    var card = ui.card({title: 'VS Code', desc: label + '. ' + (tunnel[lang] || tunnel.en)});
+    var account = ui.el('input', {type:'text', value:modelAccount(), placeholder:'Account', maxlength:200});
+    account.onchange = function () { FC.storage.set('model.account', account.value.trim() || 'default'); key.value = ''; };
     var select = document.createElement('select');
     var nativeLabel = {tr:'Cihazda analiz', en:'On-device analysis', ar:'التحليل على الجهاز'}[lang] || 'On-device analysis';
     select.add(new Option(nativeLabel, ''));
@@ -230,10 +232,10 @@
     select.onchange = function () {
       FC.storage.set('model.selection', select.value);
       key.disabled = !select.value;
-      modelKey = ''; key.value = '';
+      key.value = '';
     };
-    key.onchange = function () { modelKey = key.value.trim(); key.value = ''; };
-    card.appendChild(select); card.appendChild(key);
+    key.onchange = function () { if (key.value.trim() && AB && AB.modelKeySave && AB.modelKeySave(modelAccount(), key.value.trim())) key.value = ''; };
+    card.appendChild(select); card.appendChild(account); card.appendChild(key);
     return card;
   }
   FC.init({ app: APP, repo: REPO, version: APP_VERSION, agent:{ai:modelConfig, fetch:agentFetch}, announcements: true, whatsnew: false, onboarding: false });

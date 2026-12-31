@@ -826,3 +826,23 @@
     invoke-static {v0, p1, p2, p3}, Lcom/bereket/alacakverecek/ModelRequest;->send(Landroid/webkit/WebView;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
     return-void
 .end method
+
+.method public modelKeySave(Ljava/lang/String;Ljava/lang/String;)Z
+    .locals 1
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/bereket/alacakverecek/MainActivity$Bridge;->this$0:Lcom/bereket/alacakverecek/MainActivity;
+    invoke-static {v0, p1, p2}, Lcom/bereket/alacakverecek/ModelCredentials;->save(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Z
+    move-result v0
+    return v0
+.end method
+
+.method public modelKeyHas(Ljava/lang/String;)Z
+    .locals 1
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/bereket/alacakverecek/MainActivity$Bridge;->this$0:Lcom/bereket/alacakverecek/MainActivity;
+    invoke-static {v0, p1}, Lcom/bereket/alacakverecek/ModelCredentials;->has(Landroid/content/Context;Ljava/lang/String;)Z
+    move-result v0
+    return v0
+.end method
