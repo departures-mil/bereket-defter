@@ -181,7 +181,62 @@
     if (FC.storage.get('onboarding.done', null) == null) FC.storage.set('onboarding.done', true);
     if (FC.storage.get('whatsnew.seen', null) == null) FC.storage.set('whatsnew.seen', '1.20.0');
   }
-  FC.init({ app: APP, repo: REPO, version: APP_VERSION, announcements: true, whatsnew: false, onboarding: false });
+  // Session-only credential. Never place it in app settings, exports or sync data.
+  var modelKey = '';
+  var modelIds = ['DeepSeek-V4.1-Flash-1214-UNCENSORED', 'Qwen-4-35B-A3B-Abliterated', 'Qwen-3.6-35B-A3B-Abliterated'];
+  function modelConfig() {
+    var model = FC.storage.get('model.selection', '');
+    if (!modelKey || modelIds.indexOf(model) < 0 || FC.storage.get('update.localOnly', false)) return null;
+    return {provider: 'vscode', model: model, key: modelKey};
+  }
+  var pendingModels = new Map();
+  var nextModelId = 0;
+  window.bereketModelResult = function (id, text) {
+    var finish = pendingModels.get(id);
+    if (finish) finish(text);
+  };
+  function agentFetch(url, options) {
+    if (url !== 'https://api.openai.com/v1/chat/completions') return fetch(url, options);
+    var a = modelConfig();
+    if (!a || !AB || !AB.modelRequest) return Promise.reject(new Error('OFFLINE'));
+    var own = FC.agent.summary().apps[APP] || {};
+    var counts = {minutes:Number(own.w)||0, sessions:Number(own.ses)||0, errors:Number(own.err)||0};
+    var body = {model:a.model, messages:[{role:'user', content:'Give short productivity suggestions in ' +
+      FC.i18n.lang() + ' as a JSON array of strings. App usage counts: ' + JSON.stringify(counts)}]};
+    return new Promise(function (resolve, reject) {
+      var id = String(++nextModelId);
+      var timer = setTimeout(function () { window.bereketModelResult(id, ''); }, 25000);
+      pendingModels.set(id, function (text) {
+        clearTimeout(timer); pendingModels.delete(id);
+        if (!text) { reject(new Error('OFFLINE')); return; }
+        resolve({ok:true, json:function () { return JSON.parse(text); }});
+      });
+      try { AB.modelRequest(id, a.key, JSON.stringify(body)); }
+      catch (err) { window.bereketModelResult(id, ''); }
+    });
+  }
+  function modelCard() {
+    var lang = FC.i18n.lang();
+    var label = lang === 'ar' ? 'إرسال إحصاءات استخدام هذا التطبيق فقط إلى api.blackrock.build' :
+      lang === 'en' ? 'Send only this app’s usage counts to api.blackrock.build' : 'Yalnız bu uygulamanın kullanım sayılarını api.blackrock.build hizmetine gönder';
+    var card = ui.card({title: 'VS Code', desc: label});
+    var select = document.createElement('select');
+    var nativeLabel = {tr:'Cihazda analiz', en:'On-device analysis', ar:'التحليل على الجهاز'}[lang] || 'On-device analysis';
+    select.add(new Option(nativeLabel, ''));
+    modelIds.forEach(function (model) { select.add(new Option(model, model)); });
+    select.value = FC.storage.get('model.selection', '');
+    var key = ui.el('input', {type:'password', autocomplete:'off', placeholder:'API key', dir:'ltr'});
+    key.disabled = !select.value;
+    select.onchange = function () {
+      FC.storage.set('model.selection', select.value);
+      key.disabled = !select.value;
+      modelKey = ''; key.value = '';
+    };
+    key.onchange = function () { modelKey = key.value.trim(); key.value = ''; };
+    card.appendChild(select); card.appendChild(key);
+    return card;
+  }
+  FC.init({ app: APP, repo: REPO, version: APP_VERSION, agent:{ai:modelConfig, fetch:agentFetch}, announcements: true, whatsnew: false, onboarding: false });
   var wn = FC.whatsnew.start({ version: APP_VERSION, notes: function (v) { return (window.BEREKET_NOTES || {})[v] || null; } });
   try {   // 1.20'nin gönderilemeyen admin mesajları ortak gelen kutusu kuyruğuna
     var q = JSON.parse(localStorage.getItem('adminIletisim.kuyruk') || '[]');
@@ -292,7 +347,7 @@
     function ciz() {
       holder.innerHTML = '';
       var grid = FC.settings.build(holder, {
-        cards: [syncKart(), window.Ekler ? Ekler.ayarKarti(ciz) : null, arsivKart(ciz), yedekKart()].filter(Boolean),
+        cards: [modelCard(), syncKart(), window.Ekler ? Ekler.ayarKarti(ciz) : null, arsivKart(ciz), yedekKart()].filter(Boolean),
         usage: { firebase: true, ai: false, project: function () { return Sync.signedIn() ? Sync.cfg().projectId : ''; } },
         about: { version: APP_VERSION }, onboarding: OB()
       });

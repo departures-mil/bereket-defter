@@ -63,6 +63,35 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
       return { first: c[0].getAttribute('data-fc-card'), last: c[c.length - 1].getAttribute('data-fc-card') || c[c.length - 1].className, n: c.length }; });
     assert.strictEqual(r.first, 'look'); assert.ok(/contact/.test(r.last), r.last); assert.ok(r.n >= 7);
   });
+  await t('assistant opt-in, online success, provider failure and offline mode', async () => {
+    const phone = await sayfa(() => {
+      localStorage.setItem('fc.onboarding.done', 'true');
+      window.calls = [];
+      window.AndroidBridge = { modelRequest(id, key, body) {
+        calls.push(JSON.parse(body));
+        const text = window.failModel ? '' : JSON.stringify({choices:[{message:{content:'["Synthetic suggestion"]'}}]});
+        setTimeout(() => window.bereketModelResult(id, text), 1);
+      }};
+    });
+    await phone.evaluate(async () => { await FC.agent.analyze(true); Forms.settings(); });
+    const card = phone.locator('.sheet .settings-grid').locator('select').filter({has: phone.locator('option[value="Qwen-4-35B-A3B-Abliterated"]')});
+    await card.selectOption('Qwen-4-35B-A3B-Abliterated');
+    const input = card.locator('..').locator('input[type=password]');
+    await input.fill('synthetic-test-only'); await input.blur();
+    const result = await phone.evaluate(async () => {
+      const notes = await FC.agent.analyze(true);
+      window.failModel = true;
+      await FC.agent.analyze(true);
+      FC.storage.set('update.localOnly', true);
+      await FC.agent.analyze(true);
+      return {notes, calls, saved: JSON.stringify(localStorage).includes('synthetic-test-only')};
+    });
+    assert.strictEqual(result.calls.length, 2);
+    assert.ok(JSON.stringify(result.notes).includes('Synthetic suggestion'));
+    assert.strictEqual(result.saved, false);
+    assert.strictEqual(result.calls[0].model, 'Qwen-4-35B-A3B-Abliterated');
+    await phone.close();
+  });
   await t('kendi silme → arşiv → geri al (aynı kimlik)', async () => {
     const r = await p.evaluate(async () => {
       Sheets.closeAll();

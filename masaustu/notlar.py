@@ -1,6 +1,11 @@
 """Sürüm notları ("neler yeni" penceresi + GitHub sürüm notları). En yeni sürüm EN ÜSTTE.
 araclar/surum_yaz.py ilk kaydı release-notes.json'a yazar (CI latest.json notları)."""
 NOTES = {
+    "1.22.8": {
+        "tr": "Telefon asistanında VS Code modeli seçebilir veya cihazda analiz kullanabilirsiniz. Çevrimiçi analiz yalnız bu uygulamanın kullanım sayılarını işler.",
+        "en": "Select a VS Code model or on-device analysis in the phone assistant. Online analysis uses only this app’s usage counts.",
+        "ar": "اختر نموذج VS Code أو التحليل على الجهاز في مساعد الهاتف. يستخدم التحليل عبر الإنترنت إحصاءات استخدام هذا التطبيق فقط."
+    },
     "1.22.7": {
         "tr": "Firebase eşitlemesi için cihazda izin seçeneği eklendi. Eşlenmiş cihazdaki eski kayıtlar daha yeni değişiklikleri korur.",
         "en": "Adds a device preference for Firebase sync. Older peer records preserve newer changes.",

@@ -816,3 +816,13 @@
 
     return-void
 .end method
+.method public modelRequest(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    .locals 1
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/bereket/alacakverecek/MainActivity$Bridge;->this$0:Lcom/bereket/alacakverecek/MainActivity;
+    invoke-static {v0}, Lcom/bereket/alacakverecek/MainActivity;->access$100(Lcom/bereket/alacakverecek/MainActivity;)Landroid/webkit/WebView;
+    move-result-object v0
+    invoke-static {v0, p1, p2, p3}, Lcom/bereket/alacakverecek/ModelRequest;->send(Landroid/webkit/WebView;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    return-void
+.end method
